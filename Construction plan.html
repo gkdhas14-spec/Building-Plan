@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VastuCraft AI Architectural Studio — Photoreal AI Renders, 3D & Vastu CAD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050811;
+      color: #f8fafc;
+      overflow-x: hidden;
+      touch-action: pan-y;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .studio-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .studio-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 9999px;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+    .swatch-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+    .swatch-btn:hover {
+      transform: scale(1.12);
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #475569;
+      border-radius: 9999px;
+    }
+    #joystick-zone {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden select-none">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-slate-950/95 border-b border-slate-800/90 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-30">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 flex items-center justify-center shadow-lg shadow-amber-500/25">
+        <i data-lucide="camera" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">VastuCraft <span class="text-amber-400">AI</span> <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">V-RAY STUDIO</span></h1>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden md:block">Photoreal AI Architectural Renders, 3D Cutaway, Live Walkthrough & Vastu CAD</p>
+      </div>
+    </div>
+
+    <!-- Main 6-Mode View Switcher -->
+    <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 shadow-inner overflow-x-auto max-w-full">
+      <button id="tab-airender" onclick="switchView('airender')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow whitespace-nowrap">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>AI Photo Render</span>
+      </button>
+      <button id="tab-cutaway" onclick="switchView('cutaway')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+        <span>3D Top Cutaway</span>
+      </button>
+      <button id="tab-elevation" onclick="switchView('elevation')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+        <span>3D Elevation</span>
+      </button>
+      <button id="tab-walk" onclick="switchView('walk')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="footprints" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>Live Walk 3D</span>
+      </button>
+      <button id="tab-sheet" onclick="switchView('sheet')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="columns-2" class="w-3.5 h-3.5 text-purple-400"></i>
+        <span>Architect Sheet</span>
+      </button>
+      <button id="tab-2d" onclick="switchView('2d')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="ruler" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span>2D Blueprint</span>
+      </button>
+      <button id="tab-boq" onclick="switchView('boq')" class="view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap">
+        <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>Materials & BOQ</span>
+      </button>
+    </div>
+
+    <!-- Right Quick Actions & Cost Pill -->
+    <div class="flex items-center gap-2">
+      <div class="hidden xl:flex items-center gap-3 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-800 text-xs">
+        <div>
+          <span class="text-slate-400">Built Area:</span>
+          <span id="header-area" class="font-mono-code font-bold text-white ml-1">1,200 sq.ft</span>
+        </div>
+        <span class="text-slate-700">|</span>
+        <div>
+          <span class="text-slate-400">Est. Cost:</span>
+          <span id="header-cost" class="font-mono-code font-bold text-emerald-400 ml-1">₹26.4 Lakhs</span>
+        </div>
+      </div>
+
+      <!-- Mobile Studio Toggle Button -->
+      <button onclick="toggleMobileDrawer()" class="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow-lg">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        <span>Studio</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT SCROLLABLE STUDIO PANEL -->
+    <aside id="studio-sidebar" class="fixed inset-y-0 left-0 z-40 w-[335px] sm:w-[365px] lg:static lg:w-[370px] bg-slate-950/98 lg:bg-slate-950 border-r border-slate-800/90 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out h-full">
+
+      <!-- Mobile Drawer Header -->
+      <div class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-4 h-4"></i> Photoreal Architecture Studio
+        </span>
+        <button onclick="toggleMobileDrawer()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Controls Container -->
+      <div class="flex-1 overflow-y-auto studio-scroll p-3.5 space-y-3">
+
+        <!-- QUICK START 1-TAP TEMPLATES (SUPER USER FRIENDLY) -->
+        <div class="bg-gradient-to-r from-slate-900 to-slate-900/80 border border-amber-500/30 rounded-2xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1">
+              <i data-lucide="zap" class="w-3 h-3"></i> 1-Tap Quick House Presets
+            </span>
+            <span class="text-[9px] text-slate-400">Instant Setup</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="applyQuickPreset(20, 30, 1, 1, 'East')" class="py-1.5 px-1.5 rounded-xl bg-slate-950 hover:bg-amber-600/20 border border-slate-800 hover:border-amber-500/60 text-center transition">
+              <div class="text-[11px] font-bold text-white">20×30</div>
+              <div class="text-[9px] text-slate-400">1 BHK Budget</div>
+            </button>
+            <button onclick="applyQuickPreset(30, 40, 2, 1, 'East')" class="py-1.5 px-1.5 rounded-xl bg-slate-950 hover:bg-amber-600/20 border border-slate-800 hover:border-amber-500/60 text-center transition">
+              <div class="text-[11px] font-bold text-amber-300">30×40</div>
+              <div class="text-[9px] text-slate-400">2 BHK Popular</div>
+            </button>
+            <button onclick="applyQuickPreset(40, 60, 3, 2, 'North')" class="py-1.5 px-1.5 rounded-xl bg-slate-950 hover:bg-amber-600/20 border border-slate-800 hover:border-amber-500/60 text-center transition">
+              <div class="text-[11px] font-bold text-emerald-300">40×60</div>
+              <div class="text-[9px] text-slate-400">3 BHK G+1 Villa</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- CLEAN 3-TAB STUDIO ORGANIZER -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button id="stab-plan" onclick="switchStudioTab('plan')" class="studio-subtab py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white shadow transition">1. Plan & Vastu</button>
+          <button id="stab-paint" onclick="switchStudioTab('paint')" class="studio-subtab py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">2. Colors & Style</button>
+          <button id="stab-live" onclick="switchStudioTab('live')" class="studio-subtab py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">3. Live & Export</button>
+        </div>
+
+        <!-- SUBTAB 1: PLOT SIZE, FLOORS & VASTU INPUTS -->
+        <div id="spanel-plan" class="space-y-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="compass" class="w-3.5 h-3.5"></i> Plot Size, Floors & Vastu
+              </h2>
+              <span class="text-[10px] font-mono-code text-slate-400">Feet (ft)</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Width (ft)</label>
+                <input id="input-width" type="number" min="20" max="80" value="30" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-sm font-mono-code text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Length (ft)</label>
+                <input id="input-length" type="number" min="25" max="100" value="40" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-1.5 text-sm font-mono-code text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Vastu Facing</label>
+                <select id="input-facing" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                  <option value="East" selected>East (கிழக்கு)</option>
+                  <option value="North">North (வடக்கு)</option>
+                  <option value="West">West (மேற்கு)</option>
+                  <option value="South">South (தெற்கு)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Total Floors</label>
+                <select id="input-floors" onchange="generateAll()" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-amber-300 focus:outline-none focus:border-amber-500">
+                  <option value="1" selected>Ground Only (1 Floor)</option>
+                  <option value="2">G + 1 (2 Floors)</option>
+                  <option value="3">G + 2 (3 Floors)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- BHK & Car Parking Toggle -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-bhk="1" onclick="selectBHK(1)" class="bhk-btn py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-500 transition">1 BHK</button>
+              <button type="button" data-bhk="2" onclick="selectBHK(2)" class="bhk-btn py-1.5 rounded-xl text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition">2 BHK</button>
+              <button type="button" data-bhk="3" onclick="selectBHK(3)" class="bhk-btn py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-500 transition">3 BHK</button>
+              <button type="button" id="btn-parking-toggle" onclick="toggleCarParking()" class="py-1.5 rounded-xl text-[11px] font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 transition flex items-center justify-center gap-1" title="Toggle Car Parking Porch">
+                <i data-lucide="car" class="w-3.5 h-3.5"></i> Car
+              </button>
+            </div>
+
+            <button onclick="generateAll()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-bold text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Build 3D House & Vastu Plan</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchView('walk')" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+                <span>Walk Inside 3D</span>
+              </button>
+              <button onclick="triggerAIPhotoRender()" class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
+                <span>AI Real Photo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Budget Card -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Turnkey Cost (<span id="lbl-tier">Standard</span>):</span>
+              <span id="sidebar-cost" class="font-mono-code font-bold text-sm text-emerald-400">₹26.4 Lakhs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <button onclick="setFinishTier('basic')" id="tier-basic" class="tier-btn py-1 rounded-lg text-[10px] font-medium text-slate-400">Basic</button>
+              <button onclick="setFinishTier('standard')" id="tier-standard" class="tier-btn py-1 rounded-lg text-[10px] font-semibold bg-emerald-600 text-white">Standard</button>
+              <button onclick="setFinishTier('luxury')" id="tier-luxury" class="tier-btn py-1 rounded-lg text-[10px] font-medium text-slate-400">Luxury</button>
+            </div>
+            <button onclick="switchView('boq')" class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+              <span>Open Full Material & BOQ Estimate</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: FRONT ELEVATION STYLE, SKY MOOD & SCROLLABLE COLOR STUDIO -->
+        <div id="spanel-paint" class="hidden space-y-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5"></i> Elevation & Sky Lighting
+              </h2>
+              <span class="text-[10px] text-slate-400">3D Facade</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-elev="indian_modern" onclick="setElevationStyle('indian_modern')" class="elev-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-purple-500 bg-purple-500/20 text-purple-200 transition text-center">
+                Brick & Fins<br><span class="text-[9px] font-normal text-slate-400">Indian Modern</span>
+              </button>
+              <button type="button" data-elev="kerala_slope" onclick="setElevationStyle('kerala_slope')" class="elev-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-purple-500 transition text-center">
+                Sloped Tile<br><span class="text-[9px] font-normal text-slate-400">South Indian</span>
+              </button>
+              <button type="button" data-elev="luxury_villa" onclick="setElevationStyle('luxury_villa')" class="elev-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-purple-500 transition text-center">
+                Glass Villa<br><span class="text-[9px] font-normal text-slate-400">Luxury Box</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-time="day" onclick="setLightingMood('day')" class="mood-btn py-1.5 rounded-xl text-xs font-medium border border-amber-400/60 bg-amber-500/20 text-amber-200 flex items-center justify-center gap-1">
+                <i data-lucide="sun" class="w-3.5 h-3.5"></i> Sunlit
+              </button>
+              <button type="button" data-time="sunset" onclick="setLightingMood('sunset')" class="mood-btn py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-950 text-slate-300 flex items-center justify-center gap-1">
+                <i data-lucide="sunset" class="w-3.5 h-3.5"></i> Golden Hr
+              </button>
+              <button type="button" data-time="night" onclick="setLightingMood('night')" class="mood-btn py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-950 text-slate-300 flex items-center justify-center gap-1">
+                <i data-lucide="moon" class="w-3.5 h-3.5"></i> Night
+              </button>
+            </div>
+          </div>
+
+          <!-- SCROLLABLE PBR MATERIAL & COLOR CUSTOMIZER -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5"></i> Wall, Sofa & Floor Colors
+              </h2>
+              <span class="text-[10px] text-emerald-400 font-medium">Or Click 3D</span>
+            </div>
+
+            <div class="max-h-[340px] overflow-y-auto studio-scroll pr-1.5 space-y-3 divide-y divide-slate-800/80">
+              <!-- 1. Exterior Wall Paint -->
+              <div>
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">1. Exterior Facade Paint</span>
+                  <span id="lbl-ext-wall" class="font-mono-code text-[10px] text-amber-400">#F5F0E6</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#f5f0e6" oninput="updateCustomColor('extWall', this.value, 'lbl-ext-wall')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('extWall', '#f5f0e6', 'lbl-ext-wall')" style="background:#f5f0e6" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('extWall', '#e2d6c3', 'lbl-ext-wall')" style="background:#e2d6c3" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('extWall', '#cbd5e1', 'lbl-ext-wall')" style="background:#cbd5e1" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('extWall', '#475569', 'lbl-ext-wall')" style="background:#475569" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 2. Brick / Stone Cladding -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">2. Brick / Stone Cladding</span>
+                  <span id="lbl-brick" class="font-mono-code text-[10px] text-amber-400">#9A4E28</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#9a4e28" oninput="updateBrickColor(this.value)" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateBrickColor('#9a4e28')" style="background:#9a4e28" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateBrickColor('#c2591b')" style="background:#c2591b" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateBrickColor('#57534e')" style="background:#57534e" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateBrickColor('#7c2d12')" style="background:#7c2d12" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 3. Interior Room Walls -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">3. Interior Room Walls</span>
+                  <span id="lbl-int-wall" class="font-mono-code text-[10px] text-amber-400">#F5EFE6</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#f5efe6" oninput="updateCustomColor('intWall', this.value, 'lbl-int-wall')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('intWall', '#f5efe6', 'lbl-int-wall')" style="background:#f5efe6" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('intWall', '#fde047', 'lbl-int-wall')" style="background:#fde047" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('intWall', '#bae6fd', 'lbl-int-wall')" style="background:#bae6fd" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('intWall', '#d1fae5', 'lbl-int-wall')" style="background:#d1fae5" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 4. Flooring Marble / Teak Wood -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">4. Living & Bedroom Flooring</span>
+                  <span id="lbl-floor" class="font-mono-code text-[10px] text-amber-400">#DCDAD5</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#dcdad5" oninput="setFloorCustom(this.value, 'marble')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="setFloorCustom('#dcdad5', 'marble')" style="background:linear-gradient(135deg,#fff,#cbd5e1)" class="swatch-btn w-6 h-6 rounded-full border border-slate-600" title="Vitrified Marble"></button>
+                  <button onclick="setFloorCustom('#b07d4f', 'wood')" style="background:linear-gradient(135deg,#c69363,#8a5a32)" class="swatch-btn w-6 h-6 rounded-full border border-slate-600" title="Teak Wood"></button>
+                  <button onclick="setFloorCustom('#475569', 'marble')" style="background:#475569" class="swatch-btn w-6 h-6 rounded-full border border-slate-600" title="Slate Granite"></button>
+                  <button onclick="setFloorCustom('#d6c7b2', 'marble')" style="background:#d6c7b2" class="swatch-btn w-6 h-6 rounded-full border border-slate-600" title="Sandstone"></button>
+                </div>
+              </div>
+
+              <!-- 5. Sofa & Armchairs -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">5. Hall Sofa & Armchairs</span>
+                  <span id="lbl-sofa" class="font-mono-code text-[10px] text-amber-400">#94A3B8</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#94a3b8" oninput="updateCustomColor('sofa', this.value, 'lbl-sofa')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('sofa', '#94a3b8', 'lbl-sofa')" style="background:#94a3b8" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('sofa', '#c26d2d', 'lbl-sofa')" style="background:#c26d2d" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('sofa', '#1d4ed8', 'lbl-sofa')" style="background:#1d4ed8" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('sofa', '#047857', 'lbl-sofa')" style="background:#047857" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 6. Bedroom Bedsheet -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">6. Bedroom Bedsheet</span>
+                  <span id="lbl-bed" class="font-mono-code text-[10px] text-amber-400">#E2D9C8</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#e2d9c8" oninput="updateCustomColor('bed', this.value, 'lbl-bed')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('bed', '#e2d9c8', 'lbl-bed')" style="background:#e2d9c8" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('bed', '#0d9488', 'lbl-bed')" style="background:#0d9488" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('bed', '#7c3aed', 'lbl-bed')" style="background:#7c3aed" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('bed', '#be123c', 'lbl-bed')" style="background:#be123c" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 7. Kitchen Modular Cabinets -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">7. Kitchen Modular Cabinets</span>
+                  <span id="lbl-kitchen" class="font-mono-code text-[10px] text-amber-400">#7E9A76</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#7e9a76" oninput="updateCustomColor('kitchen', this.value, 'lbl-kitchen')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('kitchen', '#7e9a76', 'lbl-kitchen')" style="background:#7e9a76" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('kitchen', '#b45309', 'lbl-kitchen')" style="background:#b45309" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('kitchen', '#0284c7', 'lbl-kitchen')" style="background:#0284c7" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('kitchen', '#f8fafc', 'lbl-kitchen')" style="background:#f8fafc" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+
+              <!-- 8. Parked Car Color -->
+              <div class="pt-2">
+                <div class="flex justify-between items-center text-[11px] mb-1">
+                  <span class="text-slate-200 font-semibold">8. Porch Car Paint</span>
+                  <span id="lbl-car" class="font-mono-code text-[10px] text-amber-400">#1D63B8</span>
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <label class="flex items-center gap-1 bg-slate-950 border border-slate-700 rounded-full px-2 py-0.5 cursor-pointer hover:border-amber-400">
+                    <input type="color" value="#1d63b8" oninput="updateCustomColor('car', this.value, 'lbl-car')" />
+                    <span class="text-[10px] text-slate-300 pr-1">Custom</span>
+                  </label>
+                  <button onclick="updateCustomColor('car', '#1d63b8', 'lbl-car')" style="background:#1d63b8" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('car', '#dc2626', 'lbl-car')" style="background:#dc2626" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('car', '#f8fafc', 'lbl-car')" style="background:#f8fafc" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                  <button onclick="updateCustomColor('car', '#1e293b', 'lbl-car')" style="background:#1e293b" class="swatch-btn w-6 h-6 rounded-full border border-slate-600"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: LIVE HOUSE CONTROLS & EXPORTS -->
+        <div id="spanel-live" class="hidden space-y-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Live Home Switches
+              </h2>
+              <span class="text-[10px] text-slate-400">Real-Time</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="live-btn-lights" onclick="toggleLiveFeature('lights')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-amber-500/60 bg-amber-500/20 text-amber-200 flex items-center justify-between transition">
+                <span class="flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Room Lights</span>
+                <span class="text-[10px] font-mono-code">ON</span>
+              </button>
+              <button id="live-btn-fans" onclick="toggleLiveFeature('fans')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-sky-500/60 bg-sky-500/20 text-sky-200 flex items-center justify-between transition">
+                <span class="flex items-center gap-1.5"><i data-lucide="fan" class="w-3.5 h-3.5"></i> Ceiling Fans</span>
+                <span class="text-[10px] font-mono-code">ON</span>
+              </button>
+              <button id="live-btn-doors" onclick="toggleLiveFeature('doors')" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-1.5"><i data-lucide="door-open" class="w-3.5 h-3.5"></i> Doors & Gate</span>
+                <span class="text-[10px] font-mono-code">AUTO</span>
+              </button>
+              <button id="live-btn-tour" onclick="toggleGuidedTour()" class="py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-purple-500/60 bg-purple-500/20 text-purple-200 flex items-center justify-between transition">
+                <span class="flex items-center gap-1.5"><i data-lucide="video" class="w-3.5 h-3.5"></i> Auto Tour</span>
+                <span class="text-[10px] font-mono-code">PLAY</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Plans & Renders
+            </h2>
+            <button onclick="exportCurrentRenderPNG()" class="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition shadow">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>Save Current 3D / Photo PNG</span>
+            </button>
+            <button onclick="downloadPresentationSheet()" class="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition shadow">
+              <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
+              <span>Download Architect Sheet PNG</span>
+            </button>
+            <button onclick="downloadCAD_DXF()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Download AutoCAD (.DXF) File</span>
+            </button>
+            <button onclick="downloadBOQCSV()" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>Download Material BOQ (Excel/CSV)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN VIEWPORT -->
+    <main class="flex-1 relative bg-[#071526] flex flex-col min-h-[540px] lg:min-h-0 overflow-hidden">
+
+      <!-- Toast Message Banner -->
+      <div id="toast-box" class="pointer-events-none fixed top-16 right-4 z-50 transform -translate-y-4 opacity-0 transition-all duration-300 bg-slate-900/95 border border-amber-500/50 text-white px-4 py-2 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-medium">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+        <span id="toast-msg">Updated!</span>
+      </div>
+
+      <!-- VIEW A: 3D VIEWPORT (3D Top Cutaway / 3D Elevation / Live Walk 3D) -->
+      <div id="view-3d-container" class="flex-1 relative w-full h-full bg-slate-950 overflow-hidden">
+        <div id="threejs-mount" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+        <!-- TOP HUD OVERLAY IN 3D -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
+          <!-- Floor & Room Teleport Bar -->
+          <div class="pointer-events-auto bg-slate-950/88 backdrop-blur-md border border-slate-700/80 p-1.5 rounded-xl shadow-xl flex flex-wrap items-center gap-1.5 max-w-full">
+            <div id="3d-floor-buttons" class="flex items-center gap-1 pr-1.5 border-r border-slate-700"></div>
+            <div id="room-jump-buttons" class="flex items-center gap-1 overflow-x-auto"></div>
+          </div>
+
+          <!-- Top-Right Quick View Camera Presets -->
+          <div class="pointer-events-auto flex items-center gap-1.5">
+            <button onclick="switchView('cutaway')" class="bg-slate-950/88 hover:bg-amber-600 backdrop-blur-md border border-slate-700 text-xs font-medium text-white px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1 transition">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span class="hidden sm:inline">Top Cutaway</span>
+            </button>
+            <button onclick="setIsometricCutawayAngle()" class="bg-slate-950/88 hover:bg-purple-600 backdrop-blur-md border border-slate-700 text-xs font-medium text-white px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1 transition">
+              <i data-lucide="box" class="w-3.5 h-3.5 text-purple-400"></i>
+              <span class="hidden sm:inline">Iso Cutaway</span>
+            </button>
+            <button onclick="resetCameraView()" class="bg-slate-950/88 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-xs font-medium text-white px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE INDOOR RADAR MINIMAP (Visible in Walk Mode) -->
+        <div id="live-minimap-box" class="hidden absolute top-16 right-3 pointer-events-none z-20 bg-slate-950/85 backdrop-blur-md border border-amber-500/40 rounded-2xl p-2 shadow-2xl">
+          <div class="flex items-center justify-between text-[9px] font-mono-code text-amber-300 mb-1 px-1">
+            <span id="minimap-floor-label">GROUND FLOOR</span>
+            <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>LIVE</span>
+          </div>
+          <canvas id="minimap-canvas" width="120" height="145" class="rounded-lg bg-[#081b33]"></canvas>
+        </div>
+
+        <!-- DESKTOP & MOBILE GAME CONTROLS HUD (Visible in Walk Mode) -->
+        <div id="walk-controls-hud" class="hidden absolute inset-x-3 bottom-3 flex items-end justify-between pointer-events-none z-20">
+          <!-- Mobile Virtual Analog Joystick -->
+          <div id="joystick-zone" class="pointer-events-auto relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/75 backdrop-blur-md border-2 border-amber-400/50 shadow-2xl flex items-center justify-center">
+            <span class="absolute top-1.5 text-[9px] font-bold text-amber-300/90 uppercase tracking-widest">Move</span>
+            <span class="absolute bottom-1.5 text-[9px] font-bold text-slate-400/70">WALK</span>
+            <div id="joystick-knob" class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 border-2 border-white/80 shadow-lg shadow-amber-500/40 transform translate-x-0 translate-y-0 transition-transform duration-75"></div>
+          </div>
+
+          <!-- Center Live Status Pill -->
+          <div class="hidden md:flex flex-col items-center gap-1 pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-amber-500/40 rounded-2xl px-4 py-2 text-xs text-slate-200 shadow-xl">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="live-room-indicator" class="font-bold text-white">Currently in: Ground Floor — Living & Dining</span>
+              <span id="live-room-vastu" class="text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Center / North</span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-300">
+              <span><strong class="text-amber-300">Scroll</strong> = Walk</span>
+              <span>•</span>
+              <span><strong class="text-sky-300">Drag</strong> = Look 360°</span>
+              <span>•</span>
+              <span><strong class="text-emerald-300">Double-Click Floor</strong> = Walk There</span>
+              <span>•</span>
+              <span><strong class="text-pink-300">Click Wall/Sofa</strong> = Paint</span>
+            </div>
+          </div>
+
+          <!-- Right Quick Climb & Paint Room Tools -->
+          <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <button onclick="openWalkRoomQuickPaint(event)" class="bg-amber-600/95 hover:bg-amber-500 backdrop-blur-md border border-amber-400/50 rounded-xl px-3 py-1.5 text-[11px] font-bold text-white shadow-lg flex items-center gap-1">
+                <i data-lucide="paintbrush" class="w-3.5 h-3.5"></i>
+                <span>Paint Room</span>
+              </button>
+              <button onclick="climbNextFloor()" class="bg-emerald-600/90 hover:bg-emerald-500 backdrop-blur-md border border-emerald-400/40 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg flex items-center gap-1">
+                <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5"></i>
+                <span>Next Floor</span>
+              </button>
+            </div>
+            <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 text-[10px] text-slate-300 shadow-lg flex items-center gap-1.5">
+              <i data-lucide="hand" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Drag screen to look 360°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Mode Helper Pill -->
+        <div id="orbit-controls-hud" class="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 bg-slate-950/88 backdrop-blur-md border border-slate-700/80 rounded-full px-4 py-1.5 text-[11px] text-slate-200 shadow-xl whitespace-nowrap">
+          <span id="orbit-hint-text"><span class="text-amber-400 font-semibold">Photoreal 3D Cutaway:</span> Drag to Orbit • Scroll to Zoom • Click any room pill above to walk inside!</span>
+        </div>
+      </div>
+
+      <!-- VIEW B: ARCHITECT PRESENTATION SHEET (SPLIT FRONT ELEVATION + ISOMETRIC CUTAWAY) -->
+      <div id="view-sheet-container" class="hidden flex-1 relative w-full h-full flex flex-col items-center justify-center p-3 sm:p-5 bg-slate-900 overflow-y-auto">
+        <div class="max-w-3xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col">
+          <div class="bg-slate-950 px-4 py-2.5 flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <span class="text-xs font-bold text-white tracking-wide">ARCHITECTURAL PRESENTATION SHEET — ELEVATION & 3D FLOOR PLAN</span>
+            </div>
+            <button onclick="downloadPresentationSheet()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Sheet PNG
+            </button>
+          </div>
+          <canvas id="presentation-canvas" width="900" height="1060" class="w-full h-auto max-h-[78vh] object-contain bg-slate-100 mx-auto"></canvas>
+        </div>
+      </div>
+
+      <!-- VIEW C: 2D ARCHITECTURAL BLUEPRINT CANVAS -->
+      <div id="view-2d-container" class="hidden flex-1 relative w-full h-full flex items-center justify-center p-2 sm:p-4">
+        <canvas id="blueprint-canvas" class="w-full h-full rounded-2xl shadow-2xl border border-sky-900/60 bg-[#0a2540]"></canvas>
+        <div class="absolute top-5 right-5 sm:right-28 bg-slate-950/90 backdrop-blur-md border border-sky-500/40 p-1 rounded-xl shadow-xl flex items-center gap-1 z-10" id="blueprint-floor-tabs"></div>
+      </div>
+
+      <!-- VIEW D: AI PHOTOREALISTIC V-RAY / CORONA PHOTO RENDER STUDIO -->
+      <div id="view-airender-container" class="hidden flex-1 relative w-full h-full flex flex-col bg-slate-950 overflow-y-auto studio-scroll p-3 sm:p-5">
+        <div class="max-w-5xl w-full mx-auto flex flex-col gap-3.5 flex-1">
+          <!-- Render Camera Angle Presets & Action Header -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xl">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-aipreset="elevation" onclick="selectAIPreset('elevation')" class="ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white shadow transition flex items-center gap-1.5">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i> Front Exterior
+              </button>
+              <button data-aipreset="cutaway" onclick="selectAIPreset('cutaway')" class="ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> 3D Cutaway Plan
+              </button>
+              <button data-aipreset="living" onclick="selectAIPreset('living')" class="ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="sofa" class="w-3.5 h-3.5"></i> Walk-In: Living Hall
+              </button>
+              <button data-aipreset="bedroom" onclick="selectAIPreset('bedroom')" class="ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="bed-double" class="w-3.5 h-3.5"></i> Walk-In: Bedroom
+              </button>
+              <button data-aipreset="kitchen" onclick="selectAIPreset('kitchen')" class="ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500 transition flex items-center gap-1.5">
+                <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Walk-In: Kitchen
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-generate-ai-photo" onclick="generateAIPhotoRender()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generate Real Photo Render
+              </button>
+              <button id="btn-download-ai-photo" onclick="downloadAIPhotoRender()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download High-Res Photo
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Specification Summary Strip -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-amber-400">Active Spec:</span>
+              <span id="ai-spec-summary" class="font-mono-code text-slate-200">30'×40' East Facing • Ground Floor • 2 BHK • Brick & Fins • Sunlit</span>
+            </div>
+            <span class="text-[10px] text-emerald-400 font-semibold">Click inside the photo or walk room-to-room below!</span>
+          </div>
+
+          <!-- Main Photorealistic Image Output Canvas with Interactive Walk-In Hotspots -->
+          <div class="relative flex-1 min-h-[380px] sm:min-h-[460px] bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden flex items-center justify-center shadow-2xl">
+            <!-- Empty / Ready Prompt State -->
+            <div id="ai-render-empty" class="text-center p-6 max-w-md space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-rose-500/20 border border-amber-500/40 flex items-center justify-center mx-auto text-amber-400">
+                <i data-lucide="camera" class="w-7 h-7"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">Photorealistic AI Walk-In & Exterior Studio</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Step inside any room in V-Ray photo quality! Choose <strong class="text-amber-300">Front Exterior</strong>, <strong class="text-amber-300">Living Hall</strong>, <strong class="text-amber-300">Bedroom</strong>, or <strong class="text-amber-300">Kitchen</strong>—or click directly on the building in 3D to paint any wall or sofa live.
+              </p>
+              <button onclick="generateAIPhotoRender()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white text-xs font-bold shadow-lg inline-flex items-center gap-2 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Render Real Architectural Photo Now
+              </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="ai-render-loading" class="hidden flex-col items-center justify-center p-8 text-center space-y-3">
+              <div class="w-12 h-12 rounded-full border-4 border-amber-500/30 border-t-amber-500 animate-spin"></div>
+              <p class="text-sm font-bold text-amber-300">Rendering V-Ray Photorealistic View...</p>
+              <p class="text-xs text-slate-400">Applying ray-traced sunlight, PBR materials & your custom color palette</p>
+            </div>
+
+            <!-- Rendered Photoreal Image -->
+            <img id="ai-render-image" onclick="openAIPhotoQuickBar()" class="hidden w-full h-full max-h-[68vh] object-contain cursor-pointer" alt="Photorealistic Architectural Render" />
+
+            <!-- Walk-In Overlay Bar on Rendered Photo -->
+            <div id="ai-walk-overlay" class="hidden absolute bottom-3 inset-x-3 bg-slate-950/90 backdrop-blur-md border border-amber-500/40 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xl">
+              <div class="flex items-center gap-2">
+                <button onclick="stepAIWalkRoom(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">← Prev Room</button>
+                <span id="ai-walk-room-badge" class="text-xs font-bold text-amber-300 px-2">Front Exterior Elevation</span>
+                <button onclick="stepAIWalkRoom(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Next Room →</button>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-slate-200 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-xl cursor-pointer">
+                <input type="color" id="ai-quick-color" value="#f5f0e6" onchange="applyQuickColorFromAIPhoto(this.value)" />
+                <span>Repaint & Re-Render</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW E: COMPLETE CONSTRUCTION MATERIAL ESTIMATE & BOQ CALCULATOR -->
+      <div id="view-boq-container" class="hidden flex-1 relative w-full h-full flex flex-col bg-slate-950 overflow-y-auto studio-scroll p-3 sm:p-5">
+        <div class="max-w-5xl w-full mx-auto space-y-4 pb-8">
+
+          <!-- Header & Export Strip -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">IS-Code Thumb Rule Engine</span>
+                <h2 class="text-sm sm:text-base font-extrabold text-white">Complete Construction Material & Cost Estimate (BOQ)</h2>
+              </div>
+              <p id="boq-project-meta" class="text-xs text-slate-400 mt-1 font-mono-code">Plot: 30' × 40' | Built-up Area: 1,020 sq.ft | 1 Floor | Standard Quality</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="resetBOQRates()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                Reset Market Rates
+              </button>
+              <button onclick="downloadBOQCSV()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Download BOQ (Excel / CSV)
+              </button>
+            </div>
+          </div>
+
+          <!-- Top 4 Summary Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Total Built-Up Area</span>
+              <span id="boq-card-area" class="text-lg sm:text-xl font-extrabold font-mono-code text-white mt-0.5 block">1,020 sq.ft</span>
+              <span id="boq-card-floors" class="text-[10px] text-amber-400">Ground Floor (2 BHK)</span>
+            </div>
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Grand Total Estimate</span>
+              <span id="boq-card-total" class="text-lg sm:text-xl font-extrabold font-mono-code text-emerald-400 mt-0.5 block">₹22.44 Lakhs</span>
+              <span id="boq-card-persqft" class="text-[10px] text-slate-300 font-mono-code">~ ₹2,200 / sq.ft</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Raw Materials Cost (72%)</span>
+              <span id="boq-card-mat" class="text-lg sm:text-xl font-extrabold font-mono-code text-sky-400 mt-0.5 block">₹16.16 Lakhs</span>
+              <span class="text-[10px] text-slate-400">Cement, Steel, Bricks, Sand, Finish</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Mason & Civil Labour (28%)</span>
+              <span id="boq-card-labour" class="text-lg sm:text-xl font-extrabold font-mono-code text-purple-400 mt-0.5 block">₹6.28 Lakhs</span>
+              <span class="text-[10px] text-slate-400">Foundation to Painting Work</span>
+            </div>
+          </div>
+
+          <!-- Detailed Material Quantities Table (Editable Rates) -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="boxes" class="w-4 h-4"></i> Itemized Material Quantities & Live Rates (Edit Unit Price Anytime)
+              </span>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">All quantities auto-scale with Plot Size, Floors & BHK</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 text-[11px] uppercase">
+                    <th class="py-2.5 px-4">Material / Work Item</th>
+                    <th class="py-2.5 px-3">Grade / Specification</th>
+                    <th class="py-2.5 px-3 text-right">Est. Quantity</th>
+                    <th class="py-2.5 px-3 text-right">Unit Rate (₹)</th>
+                    <th class="py-2.5 px-4 text-right">Total Cost (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="boq-table-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Stage-Wise Construction Payment Schedule -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4"></i> Stage-Wise Construction Fund Allocation
+            </h3>
+            <div id="boq-stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FLOATING 3D CLICK-TO-PAINT POPOVER (Appears when clicking any wall, sofa, floor, brick, bed, or car in 3D) -->
+      <div id="surface-picker-popover" class="hidden fixed z-50 bg-slate-950/95 backdrop-blur-md border border-amber-500/70 rounded-2xl p-3 shadow-2xl w-64 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="paintbrush" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="picked-surface-title" class="text-xs font-bold text-white">Exterior Wall Paint</span>
+          </div>
+          <button onclick="closeSurfacePopover()" class="text-slate-400 hover:text-white p-0.5 rounded-lg">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="picked-surface-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div class="flex items-center justify-between pt-1">
+          <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-xl hover:border-amber-400">
+            <input type="color" id="picked-surface-custom" value="#ffffff" oninput="applyPickedSurfaceColor(this.value)" />
+            <span>Custom Color Picker</span>
+          </label>
+          <button onclick="rerenderActiveAIPhoto()" class="px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-bold transition">
+            AI Photo
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // ==========================================
+    // 1. GLOBAL APPLICATION STATE
+    // ==========================================
+    const FLOOR_HEIGHT = 10.2;
+
+    const state = {
+      width: 30,
+      length: 40,
+      facing: 'East',
+      bhk: 2,
+      floors: 1,
+      hasParking: true,
+      activeFloorIdx: 0,
+      elevationStyle: 'indian_modern',
+      lightingMood: 'day',
+      finishTier: 'standard',
+      viewMode: 'cutaway',    // 'airender', 'cutaway', 'elevation', 'walk', 'sheet', '2d'
+      aiPreset: 'elevation',  // 'elevation', 'cutaway', 'living', 'bedroom'
+      lastAIRenderUrl: null,
+      liveControls: {
+        lights: true,
+        fans: true,
+        doorsMode: 'auto',    // 'auto', 'open', 'closed'
+        autoTour: false
+      },
+      colors: {
+        extWall: '#f5f0e6',
+        brickColor: '#9a4e28',
+        roof: '#9a4e28',
+        intWall: '#f5efe6',
+        floor: '#dcdad5',
+        floorType: 'marble',
+        sofa: '#94a3b8',
+        bed: '#e2d9c8',
+        kitchen: '#7e9a76',
+        car: '#1d63b8'
+      },
+      floorPlans: []
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('-translate-y-4', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('-translate-y-4', 'opacity-0');
+      }, 2600);
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('studio-sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function switchStudioTab(tab) {
+      ['plan', 'paint', 'live'].forEach(t => {
+        const btn = document.getElementById(`stab-${t}`);
+        const panel = document.getElementById(`spanel-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'studio-subtab py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white shadow transition'
+            : 'studio-subtab py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+        }
+        if (panel) {
+          panel.classList.toggle('hidden', t !== tab);
+        }
+      });
+    }
+
+    function applyQuickPreset(w, l, bhk, floors, facing) {
+      document.getElementById('input-width').value = w;
+      document.getElementById('input-length').value = l;
+      document.getElementById('input-floors').value = floors;
+      document.getElementById('input-facing').value = facing;
+      selectBHK(bhk);
+      showToast(`Loaded ${w}'×${l}' ${bhk} BHK (${facing} Facing) Preset!`);
+    }
+
+    function openWalkRoomQuickPaint(e) {
+      const plan = state.floorPlans[state.activeFloorIdx];
+      let targetKey = 'intWall';
+      if (plan) {
+        const currentRoom = plan.rooms.find(r =>
+          camState.walkPos.x >= r.x && camState.walkPos.x <= r.x + r.w &&
+          camState.walkPos.z >= r.z && camState.walkPos.z <= r.z + r.d
+        );
+        if (currentRoom) {
+          if (currentRoom.type === 'living') targetKey = 'sofa';
+          else if (currentRoom.type === 'bedroom') targetKey = 'bed';
+          else if (currentRoom.type === 'kitchen') targetKey = 'kitchen';
+          else if (currentRoom.type === 'parking') targetKey = 'car';
+        }
+      }
+      openSurfacePopover(targetKey, e?.clientX || window.innerWidth - 180, e?.clientY || window.innerHeight - 160);
+    }
+
+    // ==========================================
+    // 2. VASTU MULTI-FLOOR PLAN & COST ENGINE
+    // ==========================================
+    const DEFAULT_BOQ_RATES = {
+      cement: 390,
+      steel: 66,
+      bricks: 9.5,
+      sand: 4800,
+      jelly: 3600,
+      tiles: 68,
+      paint: 340,
+      woodwork: 185,
+      elecPlumb: 240,
+      labour: 620
+    };
+    let customBOQRates = { ...DEFAULT_BOQ_RATES };
+
+    function computeMultiFloorPlans() {
+      state.width = Math.max(20, Math.min(80, parseFloat(document.getElementById('input-width')?.value) || 30));
+      state.length = Math.max(25, Math.min(100, parseFloat(document.getElementById('input-length')?.value) || 40));
+      state.facing = document.getElementById('input-facing')?.value || 'East';
+      state.floors = parseInt(document.getElementById('input-floors')?.value || '1', 10);
+      if (state.activeFloorIdx >= state.floors) state.activeFloorIdx = 0;
+
+      const W = state.width;
+      const L = state.length;
+      const hw = W - 4;
+      const hl = L - 5;
+      const x0 = -hw / 2;
+      const z0 = -hl / 2;
+
+      state.floorPlans = [];
+      for (let f = 0; f < state.floors; f++) {
+        const label = f === 0 ? 'Ground Floor' : f === 1 ? '1st Floor' : '2nd Floor';
+        const rooms = [];
+        const doors = [];
+
+        const topD = hl * 0.36;
+        const midD = hl * 0.32;
+        const botD = hl - topD - midD;
+
+        if (f === 0) {
+          // Back Zone: Toilet (NW) + Master Bedroom (SW)
+          const toiletW = Math.max(5.5, hw * 0.28);
+          rooms.push({ id: `f${f}_toilet`, name: 'Toilet', type: 'toilet', x: x0, z: z0, w: toiletW, d: topD, vastu: 'North-West (Vayu)' });
+          rooms.push({ id: `f${f}_bed1`, name: 'Master Bedroom', type: 'bedroom', x: x0 + toiletW, z: z0, w: hw - toiletW, d: topD, vastu: 'South-West (Kanni)' });
+          doors.push({ x: x0 + toiletW + 2.2, z: z0 + topD, rotY: 0 });
+
+          // Middle Zone: Living & Dining + Pooja (NE)
+          const poojaW = Math.max(5, hw * 0.25);
+          rooms.push({ id: `f${f}_living`, name: 'Living & Dining', type: 'living', x: x0, z: z0 + topD, w: hw - poojaW, d: midD, vastu: 'Brahmasthan / North' });
+          rooms.push({ id: `f${f}_pooja`, name: 'Pooja Room', type: 'pooja', x: x0 + hw - poojaW, z: z0 + topD, w: poojaW, d: midD, vastu: 'North-East (Eeshanya)' });
+          doors.push({ x: x0 + hw - poojaW, z: z0 + topD + midD * 0.5, rotY: Math.PI / 2 });
+
+          // Front Zone: Kitchen (SE) + Car Parking / Bedroom 2
+          const kitW = hw * 0.48;
+          rooms.push({ id: `f${f}_kitchen`, name: 'Kitchen', type: 'kitchen', x: x0, z: z0 + topD + midD, w: kitW, d: botD, vastu: 'South-East (Agni)' });
+          doors.push({ x: x0 + kitW * 0.5, z: z0 + topD + midD, rotY: 0 });
+
+          if (state.hasParking) {
+            rooms.push({ id: `f${f}_parking`, name: 'Car Parking', type: 'parking', x: x0 + kitW, z: z0 + topD + midD, w: hw - kitW, d: botD, vastu: `${state.facing} Entrance` });
+          } else {
+            rooms.push({ id: `f${f}_bed2`, name: state.bhk >= 2 ? 'Bedroom 2' : 'Sit-Out Veranda', type: state.bhk >= 2 ? 'bedroom' : 'living', x: x0 + kitW, z: z0 + topD + midD, w: hw - kitW, d: botD, vastu: 'North-East Front' });
+          }
+        } else {
+          // Upper Floors (1st / 2nd Floor)
+          const b1W = hw * 0.52;
+          rooms.push({ id: `f${f}_bed1`, name: `Bedroom ${f * 2 + 1}`, type: 'bedroom', x: x0, z: z0, w: b1W, d: topD, vastu: 'South-West Zone' });
+          rooms.push({ id: `f${f}_bed2`, name: `Bedroom ${f * 2 + 2}`, type: 'bedroom', x: x0 + b1W, z: z0, w: hw - b1W, d: topD, vastu: 'North-West Zone' });
+          rooms.push({ id: `f${f}_lounge`, name: 'Family Lounge', type: 'living', x: x0, z: z0 + topD, w: hw, d: midD, vastu: 'Center Hall' });
+          rooms.push({ id: `f${f}_balcony`, name: 'Open Terrace Balcony', type: 'balcony', x: x0, z: z0 + topD + midD, w: hw, d: botD, vastu: `${state.facing} Sit-Out` });
+          doors.push({ x: x0 + b1W * 0.5, z: z0 + topD, rotY: 0 });
+        }
+
+        state.floorPlans.push({ floorIndex: f, label, hw, hl, x0, z0, rooms, doors });
+      }
+
+      updateCostSummary();
+      rebuildFloorAndRoomButtons();
+    }
+
+    function getBuiltUpAreaSqFt() {
+      const groundArea = Math.round((state.width - 4) * (state.length - 5));
+      return groundArea * state.floors;
+    }
+
+    function updateCostSummary() {
+      const builtArea = getBuiltUpAreaSqFt();
+      const tierMultiplier = state.finishTier === 'basic' ? 0.84 : state.finishTier === 'luxury' ? 1.28 : 1.0;
+      const ratePerSqFt = Math.round(2200 * tierMultiplier);
+      const totalLakhs = ((builtArea * ratePerSqFt) / 100000).toFixed(2);
+
+      const hArea = document.getElementById('header-area');
+      const hCost = document.getElementById('header-cost');
+      const sCost = document.getElementById('sidebar-cost');
+      const lblTier = document.getElementById('lbl-tier');
+      if (hArea) hArea.textContent = `${builtArea.toLocaleString('en-IN')} sq.ft`;
+      if (hCost) hCost.textContent = `₹${totalLakhs} Lakhs`;
+      if (sCost) sCost.textContent = `₹${totalLakhs} Lakhs`;
+      if (lblTier) lblTier.textContent = state.finishTier.charAt(0).toUpperCase() + state.finishTier.slice(1);
+    }
+
+    function selectBHK(bhk) {
+      state.bhk = bhk;
+      document.querySelectorAll('.bhk-btn').forEach(btn => {
+        const isSel = parseInt(btn.dataset.bhk, 10) === bhk;
+        btn.className = isSel
+          ? 'bhk-btn py-1.5 rounded-xl text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition'
+          : 'bhk-btn py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-500 transition';
+      });
+      generateAll();
+    }
+
+    function toggleCarParking() {
+      state.hasParking = !state.hasParking;
+      const btn = document.getElementById('btn-parking-toggle');
+      if (btn) {
+        btn.className = state.hasParking
+          ? 'py-1.5 rounded-xl text-[11px] font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 transition flex items-center justify-center gap-1'
+          : 'py-1.5 rounded-xl text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-400 transition flex items-center justify-center gap-1';
+      }
+      generateAll();
+      showToast(state.hasParking ? 'Car Parking Porch Added' : 'Car Parking Converted to Room');
+    }
+
+    function setFinishTier(tier) {
+      state.finishTier = tier;
+      document.querySelectorAll('.tier-btn').forEach(btn => {
+        const isSel = btn.id === `tier-${tier}`;
+        btn.className = isSel
+          ? 'tier-btn py-1 rounded-lg text-[10px] font-semibold bg-emerald-600 text-white'
+          : 'tier-btn py-1 rounded-lg text-[10px] font-medium text-slate-400';
+      });
+      updateCostSummary();
+      if (state.viewMode === 'boq') renderBOQTable();
+      showToast(`Estimate Tier: ${tier.toUpperCase()}`);
+    }
+
+    function setElevationStyle(style) {
+      state.elevationStyle = style;
+      document.querySelectorAll('.elev-btn').forEach(btn => {
+        const isSel = btn.dataset.elev === style;
+        btn.className = isSel
+          ? 'elev-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-purple-500 bg-purple-500/20 text-purple-200 transition text-center'
+          : 'elev-btn py-2 px-1.5 rounded-xl text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:border-purple-500 transition text-center';
+      });
+      updateAISpecSummary();
+      if (renderer) build3DHouse();
+      showToast('Elevation Style Updated');
+    }
+
+    function setLightingMood(mood) {
+      state.lightingMood = mood;
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const isSel = btn.dataset.time === mood;
+        btn.className = isSel
+          ? 'mood-btn py-1.5 rounded-xl text-xs font-medium border border-amber-400/60 bg-amber-500/20 text-amber-200 flex items-center justify-center gap-1'
+          : 'mood-btn py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-950 text-slate-300 flex items-center justify-center gap-1';
+      });
+      applyLightingMood();
+      updateAISpecSummary();
+      showToast(`Lighting Mood: ${mood.toUpperCase()}`);
+    }
+
+    function rebuildFloorAndRoomButtons() {
+      const fContainer = document.getElementById('3d-floor-buttons');
+      const rContainer = document.getElementById('room-jump-buttons');
+      const bpContainer = document.getElementById('blueprint-floor-tabs');
+
+      if (fContainer) {
+        fContainer.innerHTML = state.floorPlans.map((fp, idx) => `
+          <button onclick="selectActiveFloor(${idx})" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${idx === state.activeFloorIdx ? 'bg-amber-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'}">
+            ${idx === 0 ? 'G' : idx + 'F'}
+          </button>
+        `).join('');
+      }
+
+      if (bpContainer) {
+        bpContainer.innerHTML = state.floorPlans.map((fp, idx) => `
+          <button onclick="selectActiveFloor(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${idx === state.activeFloorIdx ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">
+            ${fp.label}
+          </button>
+        `).join('');
+      }
+
+      const activePlan = state.floorPlans[state.activeFloorIdx] || state.floorPlans[0];
+      if (rContainer && activePlan) {
+        rContainer.innerHTML = activePlan.rooms.map(r => `
+          <button onclick="enterRoomFromPill('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-600/80 border border-slate-700/80 text-[11px] font-medium text-slate-200 hover:text-white whitespace-nowrap transition">
+            ${r.name}
+          </button>
+        `).join('');
+      }
+    }
+
+    function selectActiveFloor(idx) {
+      state.activeFloorIdx = idx;
+      rebuildFloorAndRoomButtons();
+      if (state.viewMode === '2d') draw2DBlueprint();
+      else applyModeVisibility();
+    }
+
+    function enterRoomFromPill(roomId) {
+      if (state.viewMode !== 'walk') switchView('walk');
+      teleportToRoom(roomId);
+    }
+
+    // ==========================================
+    // 3. PBR MATERIALS & CLICK-TO-PAINT ENGINE
+    // ==========================================
+    let scene, camera, renderer, houseGroup;
+    let ambientLight, hemiLight, sunLight;
+    let materials = {};
+    let ceilingFans = [];
+    let roomPointLights = [];
+    let interactiveDoors = [];
+    let slidingGateMesh = null;
+    let birds = [];
+    let walkWalls = [];
+    const raycaster = new THREE.Raycaster();
+    let pointerDownPos = { x: 0, y: 0 };
+    let activePickedSurfaceKey = null;
+
+    function createProceduralTexture(type, baseHex) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      if (type === 'brick') {
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        for (let y = 0; y < 256; y += 32) {
+          ctx.fillRect(0, y, 256, 3);
+          const offset = (y / 32) % 2 === 0 ? 0 : 32;
+          for (let x = offset; x < 256; x += 64) {
+            ctx.fillRect(x, y, 3, 32);
+          }
+        }
+      } else if (type === 'marble') {
+        ctx.strokeStyle = 'rgba(100,116,139,0.22)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= 256; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+        }
+      } else if (type === 'wood') {
+        ctx.fillStyle = 'rgba(60,30,10,0.16)';
+        for (let y = 0; y < 256; y += 16) {
+          ctx.fillRect(0, y, 256, 2);
+        }
+      } else if (type === 'paver') {
+        ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+        ctx.lineWidth = 3;
+        for (let y = 0; y < 256; y += 32) {
+          for (let x = 0; x < 256; x += 32) {
+            ctx.strokeRect(x + 2, y + 2, 28, 28);
+          }
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function initMaterials() {
+      materials.extWall = new THREE.MeshStandardMaterial({ color: state.colors.extWall, roughness: 0.72 });
+      materials.extWall.userData = { surfaceKey: 'extWall' };
+
+      materials.brick = new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        map: createProceduralTexture('brick', state.colors.brickColor),
+        roughness: 0.85
+      });
+      materials.brick.userData = { surfaceKey: 'brickColor' };
+
+      materials.roofTile = new THREE.MeshStandardMaterial({ color: state.colors.roof, roughness: 0.78 });
+      materials.roofTile.userData = { surfaceKey: 'brickColor' };
+
+      materials.intWall = new THREE.MeshStandardMaterial({ color: state.colors.intWall, roughness: 0.68 });
+      materials.intWall.userData = { surfaceKey: 'intWall' };
+
+      materials.floor = new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        map: createProceduralTexture(state.colors.floorType, state.colors.floor),
+        roughness: state.colors.floorType === 'wood' ? 0.45 : 0.25,
+        metalness: 0.08
+      });
+      materials.floor.userData = { surfaceKey: 'floor' };
+
+      materials.sofa = new THREE.MeshStandardMaterial({ color: state.colors.sofa, roughness: 0.82 });
+      materials.sofa.userData = { surfaceKey: 'sofa' };
+
+      materials.bed = new THREE.MeshStandardMaterial({ color: state.colors.bed, roughness: 0.85 });
+      materials.bed.userData = { surfaceKey: 'bed' };
+
+      materials.kitchen = new THREE.MeshStandardMaterial({ color: state.colors.kitchen, roughness: 0.35, metalness: 0.1 });
+      materials.kitchen.userData = { surfaceKey: 'kitchen' };
+
+      materials.car = new THREE.MeshStandardMaterial({ color: state.colors.car, roughness: 0.2, metalness: 0.65 });
+      materials.car.userData = { surfaceKey: 'car' };
+
+      materials.grass = new THREE.MeshStandardMaterial({ color: '#3f7d32', roughness: 0.92 });
+      materials.paver = new THREE.MeshStandardMaterial({ color: '#ffffff', map: createProceduralTexture('paver', '#94a3b8'), roughness: 0.85 });
+      materials.woodDark = new THREE.MeshStandardMaterial({ color: '#4a2c18', roughness: 0.55 });
+      materials.glass = new THREE.MeshPhysicalMaterial({ color: '#bae6fd', transparent: true, opacity: 0.42, roughness: 0.1 });
+      materials.chrome = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.8, roughness: 0.2 });
+    }
+
+    function updateCustomColor(key, hex, labelId) {
+      state.colors[key] = hex;
+      if (labelId) {
+        const lbl = document.getElementById(labelId);
+        if (lbl) lbl.textContent = hex.toUpperCase();
+      }
+      if (materials[key]) {
+        materials[key].color.set(hex);
+      }
+      updateAISpecSummary();
+    }
+
+    function updateBrickColor(hex) {
+      state.colors.brickColor = hex;
+      state.colors.roof = hex;
+      const lbl = document.getElementById('lbl-brick');
+      if (lbl) lbl.textContent = hex.toUpperCase();
+      if (materials.brick) {
+        materials.brick.map = createProceduralTexture('brick', hex);
+        materials.brick.needsUpdate = true;
+      }
+      if (materials.roofTile) materials.roofTile.color.set(hex);
+      updateAISpecSummary();
+    }
+
+    function setFloorCustom(hex, type) {
+      state.colors.floor = hex;
+      state.colors.floorType = type || state.colors.floorType;
+      const lbl = document.getElementById('lbl-floor');
+      if (lbl) lbl.textContent = hex.toUpperCase();
+      if (materials.floor) {
+        materials.floor.map = createProceduralTexture(state.colors.floorType, hex);
+        materials.floor.roughness = state.colors.floorType === 'wood' ? 0.45 : 0.25;
+        materials.floor.needsUpdate = true;
+      }
+      updateAISpecSummary();
+    }
+
+    const SURFACE_META = {
+      extWall: { title: 'Exterior Wall Paint', labelId: 'lbl-ext-wall', swatches: ['#f5f0e6', '#e2d6c3', '#cbd5e1', '#475569', '#fde68a'] },
+      brickColor: { title: 'Brick & Stone Cladding', labelId: 'lbl-brick', swatches: ['#9a4e28', '#c2591b', '#57534e', '#7c2d12', '#78350f'] },
+      intWall: { title: 'Interior Room Wall', labelId: 'lbl-int-wall', swatches: ['#f5efe6', '#fde047', '#bae6fd', '#d1fae5', '#fbcfe8'] },
+      floor: { title: 'Flooring Tile / Wood', labelId: 'lbl-floor', swatches: ['#dcdad5', '#b07d4f', '#475569', '#d6c7b2', '#f8fafc'] },
+      sofa: { title: 'Living Room Sofa', labelId: 'lbl-sofa', swatches: ['#94a3b8', '#c26d2d', '#1d4ed8', '#047857', '#be123c'] },
+      bed: { title: 'Bedroom Bedsheet', labelId: 'lbl-bed', swatches: ['#e2d9c8', '#0d9488', '#7c3aed', '#be123c', '#0284c7'] },
+      kitchen: { title: 'Kitchen Cabinets', labelId: 'lbl-kitchen', swatches: ['#7e9a76', '#b45309', '#0284c7', '#f8fafc', '#334155'] },
+      car: { title: 'Porch Car Paint', labelId: 'lbl-car', swatches: ['#1d63b8', '#dc2626', '#f8fafc', '#1e293b', '#059669'] }
+    };
+
+    function openSurfacePopover(surfaceKey, x, y) {
+      const meta = SURFACE_META[surfaceKey];
+      if (!meta) return;
+      activePickedSurfaceKey = surfaceKey;
+      const pop = document.getElementById('surface-picker-popover');
+      document.getElementById('picked-surface-title').textContent = meta.title;
+      document.getElementById('picked-surface-custom').value = state.colors[surfaceKey] || '#ffffff';
+
+      const swatchWrap = document.getElementById('picked-surface-swatches');
+      swatchWrap.innerHTML = meta.swatches.map(hex => `
+        <button onclick="applyPickedSurfaceColor('${hex}')" style="background:${hex}" class="swatch-btn w-6 h-6 rounded-full border border-slate-500"></button>
+      `).join('');
+
+      pop.style.left = `${Math.min(window.innerWidth - 275, Math.max(12, x - 120))}px`;
+      pop.style.top = `${Math.min(window.innerHeight - 170, Math.max(64, y - 40))}px`;
+      pop.classList.remove('hidden');
+    }
+
+    function closeSurfacePopover() {
+      const pop = document.getElementById('surface-picker-popover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function applyPickedSurfaceColor(hex) {
+      if (!activePickedSurfaceKey) return;
+      if (activePickedSurfaceKey === 'brickColor') updateBrickColor(hex);
+      else if (activePickedSurfaceKey === 'floor') setFloorCustom(hex, state.colors.floorType);
+      else updateCustomColor(activePickedSurfaceKey, hex, SURFACE_META[activePickedSurfaceKey]?.labelId);
+      showToast(`${SURFACE_META[activePickedSurfaceKey]?.title} updated!`);
+    }
+
+    function rerenderActiveAIPhoto() {
+      closeSurfacePopover();
+      triggerAIPhotoRender();
+    }
+
+    // ==========================================
+    // 4. THREE.JS SCENE & HOUSE BUILDER
+    // ==========================================
+    const camState = {
+      orbitYaw: 0.45,
+      orbitPitch: 0.68,
+      orbitDist: 46,
+      orbitTarget: new THREE.Vector3(0, 3, 0),
+      walkPos: new THREE.Vector3(0, 5.4, 2),
+      walkVel: new THREE.Vector3(0, 0, 0),
+      walkTargetPos: null,
+      walkYaw: Math.PI,
+      walkPitch: -0.05,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      joyX: 0,
+      joyY: 0,
+      keys: {}
+    };
+
+    function applyLightingMood() {
+      if (!scene || !ambientLight || !sunLight || !hemiLight) return;
+      if (state.lightingMood === 'day') {
+        scene.background = new THREE.Color('#7dd3fc');
+        scene.fog = new THREE.FogExp2('#bae6fd', 0.0045);
+        ambientLight.intensity = 0.65;
+        hemiLight.intensity = 0.75;
+        sunLight.intensity = 1.35;
+        sunLight.color.set('#fffbeb');
+        sunLight.position.set(35, 55, 30);
+      } else if (state.lightingMood === 'sunset') {
+        scene.background = new THREE.Color('#fdba74');
+        scene.fog = new THREE.FogExp2('#fed7aa', 0.0055);
+        ambientLight.intensity = 0.52;
+        hemiLight.intensity = 0.6;
+        sunLight.intensity = 1.45;
+        sunLight.color.set('#fb923c');
+        sunLight.position.set(-45, 22, 35);
+      } else {
+        scene.background = new THREE.Color('#090d16');
+        scene.fog = new THREE.FogExp2('#090d16', 0.0065);
+        ambientLight.intensity = 0.25;
+        hemiLight.intensity = 0.3;
+        sunLight.intensity = 0.35;
+        sunLight.color.set('#93c5fd');
+        sunLight.position.set(-30, 45, -25);
+      }
+    }
+
+    function applyModeVisibility() {
+      if (!houseGroup) return;
+      const isCutaway = state.viewMode === 'cutaway';
+      houseGroup.traverse(obj => {
+        if (obj.userData.isRoofOrUpper) {
+          const objFloor = obj.userData.floorIndex ?? 0;
+          if (isCutaway) {
+            obj.visible = objFloor < state.activeFloorIdx;
+          } else {
+            obj.visible = true;
+          }
+        }
+        if (obj.userData.isRoofCap) {
+          obj.visible = !isCutaway;
+        }
+        if (obj.userData.isCutawayLabel) {
+          obj.visible = isCutaway && (obj.userData.floorIndex === state.activeFloorIdx);
+        }
+      });
+
+      if (isCutaway) {
+        camState.orbitPitch = 0.32;
+        camState.orbitYaw = 0.0;
+        camState.orbitDist = Math.max(state.width, state.length) * 1.18;
+        camState.orbitTarget.set(0, state.activeFloorIdx * FLOOR_HEIGHT + 2, 0);
+      } else if (state.viewMode === 'elevation') {
+        camState.orbitPitch = 1.24;
+        camState.orbitYaw = 0.28;
+        camState.orbitDist = Math.max(state.width, state.length) * 1.25;
+        camState.orbitTarget.set(0, (state.floors * FLOOR_HEIGHT) * 0.45, 0);
+      }
+    }
+
+    function setIsometricCutawayAngle() {
+      if (state.viewMode !== 'cutaway') switchView('cutaway');
+      camState.orbitYaw = 0.65;
+      camState.orbitPitch = 0.78;
+      camState.orbitDist = Math.max(state.width, state.length) * 1.15;
+    }
+
+    function resetCameraView() {
+      if (state.viewMode === 'walk') {
+        const plan = state.floorPlans[state.activeFloorIdx];
+        const firstRoom = plan?.rooms.find(r => r.type === 'living') || plan?.rooms[0];
+        if (firstRoom) teleportToRoom(firstRoom.id);
+      } else {
+        applyModeVisibility();
+      }
+      showToast('Camera View Reset');
+    }
+
+    function createLabelSprite(text, subText) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(12, 14, 232, 68, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text.toUpperCase(), 128, 46);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '15px JetBrains Mono, monospace';
+      ctx.fillText(subText, 128, 68);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(7.5, 2.8, 1);
+      return sprite;
+    }
+
+    function addCeilingFan(parent, x, y, z) {
+      const fanGroup = new THREE.Group();
+      fanGroup.position.set(x, y, z);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.2, 8), materials.chrome);
+      rod.position.y = -0.6;
+      fanGroup.add(rod);
+
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 16), materials.woodDark);
+      hub.position.y = -1.2;
+      fanGroup.add(hub);
+
+      for (let i = 0; i < 3; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 0.42), materials.extWall);
+        blade.position.y = -1.2;
+        blade.rotation.y = (i * Math.PI * 2) / 3;
+        blade.translateX(1.3);
+        fanGroup.add(blade);
+      }
+      parent.add(fanGroup);
+      ceilingFans.push(fanGroup);
+    }
+
+    function buildRoomFurniture(parent, room, baseY) {
+      const cx = room.x + room.w / 2;
+      const cz = room.z + room.d / 2;
+
+      if (room.type === 'living') {
+        // L-Shaped Sofa
+        const sofaMain = new THREE.Mesh(new THREE.BoxGeometry(Math.min(7.5, room.w * 0.55), 1.6, 2.4), materials.sofa);
+        sofaMain.position.set(room.x + room.w * 0.38, baseY + 0.8, room.z + 2.2);
+        sofaMain.castShadow = true;
+        parent.add(sofaMain);
+
+        const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(Math.min(7.5, room.w * 0.55), 2.8, 0.6), materials.sofa);
+        sofaBack.position.set(room.x + room.w * 0.38, baseY + 1.4, room.z + 1.2);
+        parent.add(sofaBack);
+
+        // Coffee Table
+        const cTable = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.8), materials.woodDark);
+        cTable.position.set(room.x + room.w * 0.38, baseY + 0.55, room.z + 4.8);
+        cTable.castShadow = true;
+        parent.add(cTable);
+
+        // 6-Seater Dining Table
+        const dTable = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.25, 2.8), materials.woodDark);
+        dTable.position.set(cx, baseY + 2.4, room.z + room.d - 2.6);
+        dTable.castShadow = true;
+        parent.add(dTable);
+
+        for (let i = -1; i <= 1; i += 2) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.4, 2.2), materials.woodDark);
+          leg.position.set(cx + i * 1.8, baseY + 1.2, room.z + room.d - 2.6);
+          parent.add(leg);
+        }
+        addCeilingFan(parent, cx, baseY + FLOOR_HEIGHT - 0.4, cz);
+      } else if (room.type === 'bedroom') {
+        // King Size Bed
+        const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.2, 6.4), materials.woodDark);
+        bedFrame.position.set(cx, baseY + 0.6, room.z + 3.6);
+        bedFrame.castShadow = true;
+        parent.add(bedFrame);
+
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.7, 6.1), materials.bed);
+        mattress.position.set(cx, baseY + 1.45, room.z + 3.6);
+        parent.add(mattress);
+
+        const headboard = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.6, 0.45), materials.woodDark);
+        headboard.position.set(cx, baseY + 1.8, room.z + 0.6);
+        parent.add(headboard);
+
+        addCeilingFan(parent, cx, baseY + FLOOR_HEIGHT - 0.4, cz);
+      } else if (room.type === 'kitchen') {
+        // L-Shaped Modular Counter
+        const counter1 = new THREE.Mesh(new THREE.BoxGeometry(room.w - 1.2, 2.7, 2.0), materials.kitchen);
+        counter1.position.set(cx, baseY + 1.35, room.z + 1.2);
+        counter1.castShadow = true;
+        parent.add(counter1);
+
+        const graniteTop = new THREE.Mesh(new THREE.BoxGeometry(room.w - 1.1, 0.2, 2.1), new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.2 }));
+        graniteTop.position.set(cx, baseY + 2.75, room.z + 1.2);
+        parent.add(graniteTop);
+      } else if (room.type === 'pooja') {
+        const mandir = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 1.6), materials.woodDark);
+        mandir.position.set(cx, baseY + 2.2, room.z + 1.2);
+        parent.add(mandir);
+      } else if (room.type === 'toilet') {
+        const vanity = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.4, 1.4), materials.chrome);
+        vanity.position.set(cx, baseY + 1.2, room.z + 1.1);
+        parent.add(vanity);
+      } else if (room.type === 'parking') {
+        // Parked Sedan Car
+        const carGroup = new THREE.Group();
+        carGroup.position.set(cx, baseY + 0.2, cz);
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.6, 10.6), materials.car);
+        body.position.y = 1.2;
+        body.castShadow = true;
+        carGroup.add(body);
+
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.35, 5.4), materials.glass);
+        cabin.position.set(0, 2.6, -0.3);
+        carGroup.add(cabin);
+
+        const wheelGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.6, 16);
+        wheelGeo.rotateZ(Math.PI / 2);
+        const wheelMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.8 });
+        [[-2.5, 3.2], [2.5, 3.2], [-2.5, -3.2], [2.5, -3.2]].forEach(([wx, wz]) => {
+          const w = new THREE.Mesh(wheelGeo, wheelMat);
+          w.position.set(wx, 0.85, wz);
+          carGroup.add(w);
+        });
+        parent.add(carGroup);
+      }
+    }
+
+    function build3DHouse() {
+      if (!scene) return;
+      if (houseGroup) scene.remove(houseGroup);
+      houseGroup = new THREE.Group();
+      ceilingFans = [];
+      roomPointLights = [];
+      interactiveDoors = [];
+      slidingGateMesh = null;
+
+      const W = state.width;
+      const L = state.length;
+
+      // Ground Lawn & Driveway Plot Base
+      const lawn = new THREE.Mesh(new THREE.BoxGeometry(W + 18, 0.4, L + 18), materials.grass);
+      lawn.position.set(0, -0.2, 0);
+      lawn.receiveShadow = true;
+      houseGroup.add(lawn);
+
+      const driveway = new THREE.Mesh(new THREE.BoxGeometry(W * 0.45, 0.45, 10), materials.paver);
+      driveway.position.set(W * 0.22, -0.15, L / 2 + 3.5);
+      driveway.receiveShadow = true;
+      houseGroup.add(driveway);
+
+      // Front Compound Wall & Sliding Gate
+      const compLeft = new THREE.Mesh(new THREE.BoxGeometry(W * 0.48, 4.2, 0.7), materials.extWall);
+      compLeft.position.set(-W * 0.26, 2.1, L / 2 + 4.5);
+      compLeft.castShadow = true;
+      houseGroup.add(compLeft);
+
+      const gate = new THREE.Mesh(new THREE.BoxGeometry(W * 0.46, 3.8, 0.35), materials.woodDark);
+      gate.position.set(W * 0.22, 1.9, L / 2 + 4.5);
+      gate.userData = { closedX: W * 0.22, openX: -W * 0.2 };
+      houseGroup.add(gate);
+      slidingGateMesh = gate;
+
+      // Build Each Story
+      state.floorPlans.forEach((plan, fIdx) => {
+        const baseY = fIdx * FLOOR_HEIGHT;
+        const floorGroup = new THREE.Group();
+        floorGroup.userData = { isRoofOrUpper: fIdx > 0, floorIndex: fIdx };
+
+        // Floor Slab
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(plan.hw + 0.8, 0.5, plan.hl + 0.8), materials.floor);
+        slab.position.set(0, baseY + 0.25, 0);
+        slab.receiveShadow = true;
+        slab.userData = { isWalkableFloor: true, floorIndex: fIdx };
+        floorGroup.add(slab);
+
+        // Room Partitions, Furniture & 3D Floating Cutaway Labels
+        plan.rooms.forEach(r => {
+          const wallH = FLOOR_HEIGHT - 0.5;
+          const wallThick = 0.45;
+
+          // Back & Side Room Partition Walls
+          const backW = new THREE.Mesh(new THREE.BoxGeometry(r.w, wallH, wallThick), materials.intWall);
+          backW.position.set(r.x + r.w / 2, baseY + wallH / 2, r.z);
+          backW.castShadow = true;
+          floorGroup.add(backW);
+
+          const leftW = new THREE.Mesh(new THREE.BoxGeometry(wallThick, wallH, r.d), materials.intWall);
+          leftW.position.set(r.x, baseY + wallH / 2, r.z + r.d / 2);
+          leftW.castShadow = true;
+          floorGroup.add(leftW);
+
+          buildRoomFurniture(floorGroup, r, baseY + 0.5);
+
+          // Warm Interior Point Light
+          const ptLight = new THREE.PointLight('#fde68a', state.liveControls.lights ? 0.85 : 0, 22);
+          ptLight.position.set(r.x + r.w / 2, baseY + wallH - 1.2, r.z + r.d / 2);
+          floorGroup.add(ptLight);
+          roomPointLights.push(ptLight);
+
+          // Cutaway Floating Tag
+          const tag = createLabelSprite(r.name, `${Math.round(r.w)}'×${Math.round(r.d)}'`);
+          tag.position.set(r.x + r.w / 2, baseY + wallH + 1.2, r.z + r.d / 2);
+          tag.userData = { isCutawayLabel: true, floorIndex: fIdx };
+          floorGroup.add(tag);
+        });
+
+        // Interactive Hinged Doors
+        plan.doors.forEach(d => {
+          const doorPivot = new THREE.Group();
+          doorPivot.position.set(d.x, baseY + 0.5, d.z);
+          doorPivot.rotation.y = d.rotY;
+          doorPivot.userData = { baseRotY: d.rotY };
+
+          const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.8, 6.8, 0.25), materials.woodDark);
+          doorLeaf.position.set(1.4, 3.4, 0);
+          doorPivot.add(doorLeaf);
+          floorGroup.add(doorPivot);
+          interactiveDoors.push(doorPivot);
+        });
+
+        // Exterior Facade Cladding Pillars & Elevation Details
+        const pillarLeft = new THREE.Mesh(new THREE.BoxGeometry(2.4, FLOOR_HEIGHT, 1.4), materials.brick);
+        pillarLeft.position.set(plan.x0 + 1.2, baseY + FLOOR_HEIGHT / 2, plan.z0 + plan.hl + 0.4);
+        pillarLeft.castShadow = true;
+        floorGroup.add(pillarLeft);
+
+        const pillarRight = new THREE.Mesh(new THREE.BoxGeometry(2.4, FLOOR_HEIGHT, 1.4), materials.brick);
+        pillarRight.position.set(plan.x0 + plan.hw - 1.2, baseY + FLOOR_HEIGHT / 2, plan.z0 + plan.hl + 0.4);
+        pillarRight.castShadow = true;
+        floorGroup.add(pillarRight);
+
+        // Glass Balcony Railing on Upper Floors
+        if (fIdx > 0) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(plan.hw, 3.2, 0.25), materials.glass);
+          rail.position.set(0, baseY + 1.8, plan.z0 + plan.hl + 0.5);
+          floorGroup.add(rail);
+        }
+
+        houseGroup.add(floorGroup);
+      });
+
+      // Top Roof & Elevation Style Crowning
+      const topY = state.floors * FLOOR_HEIGHT;
+      const roofGroup = new THREE.Group();
+      roofGroup.userData = { isRoofCap: true };
+
+      if (state.elevationStyle === 'kerala_slope') {
+        const pitchedRoof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(W, L) * 0.68, 6.5, 4), materials.roofTile);
+        pitchedRoof.position.set(0, topY + 3.25, 0);
+        pitchedRoof.rotation.y = Math.PI / 4;
+        pitchedRoof.castShadow = true;
+        roofGroup.add(pitchedRoof);
+      } else {
+        const flatRoof = new THREE.Mesh(new THREE.BoxGeometry(W - 3.2, 0.7, L - 4.2), materials.extWall);
+        flatRoof.position.set(0, topY + 0.35, 0);
+        flatRoof.castShadow = true;
+        roofGroup.add(flatRoof);
+
+        // Architectural Parapet & Vertical Elevation Fins
+        const parapetFront = new THREE.Mesh(new THREE.BoxGeometry(W - 3.2, 2.8, 0.5), materials.extWall);
+        parapetFront.position.set(0, topY + 1.7, (L - 4.2) / 2);
+        roofGroup.add(parapetFront);
+
+        const finCount = state.elevationStyle === 'luxury_villa' ? 5 : 4;
+        for (let i = 0; i < finCount; i++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 4.4, 1.2), materials.brick);
+          fin.position.set(-W * 0.22 + i * 2.1, topY + 2.2, (L - 4.2) / 2 + 0.3);
+          roofGroup.add(fin);
+        }
+      }
+      houseGroup.add(roofGroup);
+
+      // Corner Landscaping Trees
+      [[-W / 2 - 3, -L / 2 - 3], [W / 2 + 3, -L / 2 - 3], [-W / 2 - 3, L / 2 + 1]].forEach(([tx, tz]) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 4.5, 8), materials.woodDark);
+        trunk.position.set(tx, 2.25, tz);
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 1), materials.grass);
+        foliage.position.set(tx, 6.2, tz);
+        foliage.castShadow = true;
+        houseGroup.add(trunk, foliage);
+      });
+
+      scene.add(houseGroup);
+      applyModeVisibility();
+    }
+
+    function initThreeJS() {
+      const mount = document.getElementById('threejs-mount');
+      if (!mount || renderer) return;
+
+      initMaterials();
+
+      scene = new THREE.Scene();
+      const width = mount.clientWidth || window.innerWidth;
+      const height = mount.clientHeight || 560;
+
+      camera = new THREE.PerspectiveCamera(48, width / height, 0.5, 500);
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      mount.innerHTML = '';
+      mount.appendChild(renderer.domElement);
+
+      ambientLight = new THREE.AmbientLight('#ffffff', 0.65);
+      scene.add(ambientLight);
+
+      hemiLight = new THREE.HemisphereLight('#bae6fd', '#3f7d32', 0.75);
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight('#fffbeb', 1.35);
+      sunLight.position.set(35, 55, 30);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 160;
+      const d = 45;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      scene.add(sunLight);
+
+      // Ambient Birds
+      birds = [];
+      for (let i = 0; i < 4; i++) {
+        const bird = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 4), new THREE.MeshBasicMaterial({ color: '#1e293b' }));
+        bird.rotation.x = Math.PI / 2;
+        bird.userData = { angle: i * 1.5, radius: 24 + i * 4, height: 26 + i * 2 };
+        scene.add(bird);
+        birds.push(bird);
+      }
+
+      applyLightingMood();
+      build3DHouse();
+      setupControls(mount);
+      animate();
+    }
+
+    // ==========================================
+    // 5. LIVE INTERACTIVE SWITCHES & WALKTHROUGH
+    // ==========================================
+    function toggleLiveFeature(feature) {
+      if (feature === 'lights') {
+        state.liveControls.lights = !state.liveControls.lights;
+        roomPointLights.forEach(l => l.intensity = state.liveControls.lights ? 0.85 : 0);
+        const btn = document.getElementById('live-btn-lights');
+        btn.querySelector('span:last-child').textContent = state.liveControls.lights ? 'ON' : 'OFF';
+        showToast(`Interior Room Lights: ${state.liveControls.lights ? 'ON' : 'OFF'}`);
+      } else if (feature === 'fans') {
+        state.liveControls.fans = !state.liveControls.fans;
+        const btn = document.getElementById('live-btn-fans');
+        btn.querySelector('span:last-child').textContent = state.liveControls.fans ? 'ON' : 'OFF';
+        showToast(`Ceiling Fans: ${state.liveControls.fans ? 'SPINNING' : 'STOPPED'}`);
+      } else if (feature === 'doors') {
+        const modes = ['auto', 'open', 'closed'];
+        const next = modes[(modes.indexOf(state.liveControls.doorsMode) + 1) % modes.length];
+        state.liveControls.doorsMode = next;
+        const btn = document.getElementById('live-btn-doors');
+        btn.querySelector('span:last-child').textContent = next.toUpperCase();
+        showToast(`Doors & Sliding Gate Mode: ${next.toUpperCase()}`);
+      }
+    }
+
+    function toggleGuidedTour() {
+      state.liveControls.autoTour = !state.liveControls.autoTour;
+      const btn = document.getElementById('live-btn-tour');
+      btn.querySelector('span:last-child').textContent = state.liveControls.autoTour ? 'STOP' : 'PLAY';
+      if (state.liveControls.autoTour && state.viewMode !== 'walk') switchView('walk');
+      showToast(state.liveControls.autoTour ? 'Guided Auto-Tour Started' : 'Auto-Tour Paused');
+    }
+
+    function teleportToRoom(roomId) {
+      for (let f = 0; f < state.floorPlans.length; f++) {
+        const room = state.floorPlans[f].rooms.find(r => r.id === roomId);
+        if (room) {
+          state.activeFloorIdx = f;
+          rebuildFloorAndRoomButtons();
+          camState.walkTargetPos = null;
+          camState.walkVel.set(0, 0, 0);
+          camState.walkPos.set(room.x + room.w / 2, f * FLOOR_HEIGHT + 5.4, room.z + room.d / 2);
+          document.getElementById('live-room-indicator').textContent = `Currently in: ${state.floorPlans[f].label} — ${room.name}`;
+          const vastuEl = document.getElementById('live-room-vastu');
+          if (vastuEl) vastuEl.textContent = `${room.vastu} • ${Math.round(room.w)}'×${Math.round(room.d)}'`;
+          showToast(`Entered ${room.name}`);
+          break;
+        }
+      }
+    }
+
+    function climbNextFloor() {
+      if (state.floors <= 1) {
+        showToast('Single Ground Floor house — select G+1 or G+2 to climb stairs!');
+        return;
+      }
+      const nextFloor = (state.activeFloorIdx + 1) % state.floors;
+      const targetRoom = state.floorPlans[nextFloor].rooms[0];
+      if (targetRoom) teleportToRoom(targetRoom.id);
+    }
+
+    function setupControls(mount) {
+      mount.addEventListener('pointerdown', e => {
+        camState.isDragging = true;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+
+        if (state.viewMode === 'walk') {
+          camState.walkYaw -= dx * 0.0055;
+          camState.walkPitch = Math.max(-0.85, Math.min(0.85, camState.walkPitch - dy * 0.0045));
+        } else {
+          camState.orbitYaw -= dx * 0.007;
+          camState.orbitPitch = Math.max(0.18, Math.min(1.48, camState.orbitPitch - dy * 0.007));
+        }
+      });
+
+      window.addEventListener('pointerup', e => {
+        const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (camState.isDragging && moveDist < 5 && e.target === renderer?.domElement) {
+          handle3DSurfaceClick(e.clientX, e.clientY);
+        }
+        camState.isDragging = false;
+      });
+
+      mount.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (state.viewMode === 'walk') {
+          camState.walkTargetPos = null;
+          const step = -Math.sign(e.deltaY) * 2.2;
+          camState.walkVel.x += Math.sin(camState.walkYaw) * step * 3.5;
+          camState.walkVel.z += Math.cos(camState.walkYaw) * step * 3.5;
+        } else {
+          camState.orbitDist = Math.max(16, Math.min(130, camState.orbitDist + e.deltaY * 0.04));
+        }
+      }, { passive: false });
+
+      mount.addEventListener('dblclick', e => {
+        if (state.viewMode !== 'walk' || !renderer || !camera || !houseGroup) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        const mouse = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(houseGroup.children, true);
+        for (const hit of hits) {
+          if (hit.object.visible && hit.object.userData.isWalkableFloor) {
+            const targetFloor = hit.object.userData.floorIndex ?? state.activeFloorIdx;
+            state.activeFloorIdx = targetFloor;
+            camState.walkTargetPos = new THREE.Vector3(hit.point.x, targetFloor * FLOOR_HEIGHT + 5.4, hit.point.z);
+            showToast('Walking to selected spot...');
+            break;
+          }
+        }
+      });
+
+      window.addEventListener('keydown', e => { camState.keys[e.key.toLowerCase()] = true; });
+      window.addEventListener('keyup', e => { camState.keys[e.key.toLowerCase()] = false; });
+
+      // Mobile Virtual Joystick
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      if (joyZone && joyKnob) {
+        let joyActive = false;
+        const updateJoy = (cx, cy) => {
+          const rect = joyZone.getBoundingClientRect();
+          const maxR = rect.width * 0.36;
+          let dx = cx - (rect.left + rect.width / 2);
+          let dy = cy - (rect.top + rect.height / 2);
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          camState.joyX = dx / maxR;
+          camState.joyY = dy / maxR;
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+
+        joyZone.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          joyActive = true;
+          updateJoy(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointermove', e => {
+          if (joyActive) updateJoy(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointerup', () => {
+          if (joyActive) {
+            joyActive = false;
+            camState.joyX = 0;
+            camState.joyY = 0;
+            joyKnob.style.transform = 'translate(0px, 0px)';
+          }
+        });
+      }
+    }
+
+    function handle3DSurfaceClick(clientX, clientY) {
+      if (!renderer || !camera || !houseGroup) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(houseGroup.children, true);
+      for (const hit of hits) {
+        if (!hit.object.visible) continue;
+        const surfKey = hit.object.material?.userData?.surfaceKey;
+        if (surfKey) {
+          openSurfacePopover(surfKey, clientX, clientY);
+          return;
+        }
+      }
+      closeSurfacePopover();
+    }
+
+    function updateMinimap() {
+      const cvs = document.getElementById('minimap-canvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      const plan = state.floorPlans[state.activeFloorIdx];
+      if (!plan) return;
+
+      document.getElementById('minimap-floor-label').textContent = plan.label.toUpperCase();
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+      const scale = Math.min((cvs.width - 16) / state.width, (cvs.height - 16) / state.length);
+      const ox = cvs.width / 2;
+      const oz = cvs.height / 2;
+
+      plan.rooms.forEach(r => {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(ox + r.x * scale, oz + r.z * scale, r.w * scale, r.d * scale);
+        ctx.strokeRect(ox + r.x * scale, oz + r.z * scale, r.w * scale, r.d * scale);
+      });
+
+      const px = ox + camState.walkPos.x * scale;
+      const pz = oz + camState.walkPos.z * scale;
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(px, pz, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    let clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (state.liveControls.fans) {
+        ceilingFans.forEach(fan => { fan.rotation.y += dt * 7.5; });
+      }
+
+      birds.forEach(b => {
+        b.userData.angle += dt * 0.45;
+        b.position.x = Math.cos(b.userData.angle) * b.userData.radius;
+        b.position.z = Math.sin(b.userData.angle) * b.userData.radius;
+        b.position.y = b.userData.height + Math.sin(elapsed * 3 + b.userData.angle) * 0.5;
+        b.rotation.y = -b.userData.angle;
+      });
+
+      // Doors & Sliding Gate Animation
+      interactiveDoors.forEach(door => {
+        const dist = door.position.distanceTo(camState.walkPos);
+        const shouldOpen = state.liveControls.doorsMode === 'open' || (state.liveControls.doorsMode === 'auto' && dist < 8.5);
+        const targetRot = door.userData.baseRotY + (shouldOpen ? Math.PI * 0.48 : 0);
+        door.rotation.y += (targetRot - door.rotation.y) * 0.12;
+      });
+
+      if (slidingGateMesh) {
+        const gateOpen = state.liveControls.doorsMode === 'open' || (state.liveControls.doorsMode === 'auto' && camState.walkPos.z > state.length * 0.3);
+        const targetX = gateOpen ? slidingGateMesh.userData.openX : slidingGateMesh.userData.closedX;
+        slidingGateMesh.position.x += (targetX - slidingGateMesh.position.x) * 0.1;
+      }
+
+      if (camera && renderer) {
+        if (state.viewMode === 'walk') {
+          let isMoving = false;
+          if (state.liveControls.autoTour) {
+            camState.walkYaw += dt * 0.32;
+            camState.walkPos.x = Math.sin(elapsed * 0.35) * (state.width * 0.22);
+            camState.walkPos.z = Math.cos(elapsed * 0.35) * (state.length * 0.22);
+            isMoving = true;
+          } else if (camState.walkTargetPos) {
+            const toTarget = new THREE.Vector3().subVectors(camState.walkTargetPos, camState.walkPos);
+            toTarget.y = 0;
+            const dist = toTarget.length();
+            if (dist > 0.35) {
+              toTarget.normalize();
+              camState.walkPos.x += toTarget.x * 14 * dt;
+              camState.walkPos.z += toTarget.z * 14 * dt;
+              camState.walkPos.y = camState.walkTargetPos.y;
+              isMoving = true;
+            } else {
+              camState.walkTargetPos = null;
+            }
+          } else {
+            const accel = 58 * dt;
+            let forward = 0, strafe = 0;
+            if (camState.keys['w'] || camState.keys['arrowup']) forward += 1;
+            if (camState.keys['s'] || camState.keys['arrowdown']) forward -= 1;
+            if (camState.keys['a'] || camState.keys['arrowleft']) strafe += 1;
+            if (camState.keys['d'] || camState.keys['arrowright']) strafe -= 1;
+            forward -= camState.joyY;
+            strafe -= camState.joyX;
+
+            if (Math.abs(forward) > 0.01 || Math.abs(strafe) > 0.01) {
+              camState.walkVel.x += (Math.sin(camState.walkYaw) * forward + Math.cos(camState.walkYaw) * strafe) * accel;
+              camState.walkVel.z += (Math.cos(camState.walkYaw) * forward - Math.sin(camState.walkYaw) * strafe) * accel;
+            }
+
+            // Smooth velocity damping & max speed clamp
+            camState.walkVel.multiplyScalar(Math.pow(0.0018, dt));
+            const horizSpeed = Math.hypot(camState.walkVel.x, camState.walkVel.z);
+            if (horizSpeed > 15) {
+              camState.walkVel.x = (camState.walkVel.x / horizSpeed) * 15;
+              camState.walkVel.z = (camState.walkVel.z / horizSpeed) * 15;
+            }
+            if (horizSpeed > 0.4) isMoving = true;
+
+            camState.walkPos.x += camState.walkVel.x * dt;
+            camState.walkPos.z += camState.walkVel.z * dt;
+            const boundX = state.width / 2 + 2;
+            const boundZ = state.length / 2 + 3;
+            camState.walkPos.x = Math.max(-boundX, Math.min(boundX, camState.walkPos.x));
+            camState.walkPos.z = Math.max(-boundZ, Math.min(boundZ, camState.walkPos.z));
+          }
+
+          // Gentle natural footstep head-bob while walking
+          const baseEyeY = state.activeFloorIdx * FLOOR_HEIGHT + 5.4;
+          const bobOffset = isMoving ? Math.sin(elapsed * 10.5) * 0.14 : 0;
+          camState.walkPos.y = baseEyeY + bobOffset;
+
+          // Live auto-detect current room & update top HUD badge
+          const activePlan = state.floorPlans[state.activeFloorIdx];
+          if (activePlan) {
+            const curRoom = activePlan.rooms.find(r =>
+              camState.walkPos.x >= r.x && camState.walkPos.x <= r.x + r.w &&
+              camState.walkPos.z >= r.z && camState.walkPos.z <= r.z + r.d
+            );
+            const indEl = document.getElementById('live-room-indicator');
+            const vastuEl = document.getElementById('live-room-vastu');
+            if (curRoom && indEl) {
+              indEl.textContent = `Currently in: ${activePlan.label} — ${curRoom.name}`;
+              if (vastuEl) vastuEl.textContent = `${curRoom.vastu} • ${Math.round(curRoom.w)}'×${Math.round(curRoom.d)}'`;
+            } else if (indEl) {
+              indEl.textContent = `Currently in: ${activePlan.label} — Front Courtyard / Porch`;
+              if (vastuEl) vastuEl.textContent = `${state.facing} Facing Entrance`;
+            }
+          }
+
+          camera.position.copy(camState.walkPos);
+          const lookTarget = new THREE.Vector3(
+            camState.walkPos.x + Math.sin(camState.walkYaw) * Math.cos(camState.walkPitch),
+            camState.walkPos.y + Math.sin(camState.walkPitch),
+            camState.walkPos.z + Math.cos(camState.walkYaw) * Math.cos(camState.walkPitch)
+          );
+          camera.lookAt(lookTarget);
+          updateMinimap();
+        } else {
+          camera.position.x = camState.orbitTarget.x + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.sin(camState.orbitYaw);
+          camera.position.y = camState.orbitTarget.y + camState.orbitDist * Math.cos(camState.orbitPitch);
+          camera.position.z = camState.orbitTarget.z + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.cos(camState.orbitYaw);
+          camera.lookAt(camState.orbitTarget);
+        }
+
+        if (state.viewMode === 'cutaway' || state.viewMode === 'elevation' || state.viewMode === 'walk') {
+          renderer.render(scene, camera);
+        }
+      }
+    }
+
+    // ==========================================
+    // 6. 2D VASTU BLUEPRINT, SHEET & CAD (.DXF) EXPORTS
+    // ==========================================
+    function draw2DBlueprint() {
+      const cvs = document.getElementById('blueprint-canvas');
+      if (!cvs) return;
+      const parent = cvs.parentElement;
+      cvs.width = parent.clientWidth || 800;
+      cvs.height = parent.clientHeight || 540;
+      const ctx = cvs.getContext('2d');
+
+      ctx.fillStyle = '#082038';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      // Architectural Blueprint Grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < cvs.width; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cvs.height); ctx.stroke();
+      }
+      for (let y = 0; y < cvs.height; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cvs.width, y); ctx.stroke();
+      }
+
+      const plan = state.floorPlans[state.activeFloorIdx] || state.floorPlans[0];
+      if (!plan) return;
+
+      const scale = Math.min((cvs.width - 140) / state.width, (cvs.height - 150) / state.length);
+      const cx = cvs.width / 2;
+      const cy = cvs.height / 2 + 12;
+
+      // Header Title Block
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.fillText(`VASTU ARCHITECTURAL BLUEPRINT — ${plan.label.toUpperCase()}`, 26, 36);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillText(`PLOT: ${state.width}' × ${state.length}' | FACING: ${state.facing.toUpperCase()} | ${state.bhk} BHK | SCALE: 1:100`, 26, 56);
+
+      // Outer Plot Boundary
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx - (state.width * scale) / 2, cy - (state.length * scale) / 2, state.width * scale, state.length * scale);
+
+      // Rooms
+      plan.rooms.forEach(r => {
+        const rx = cx + r.x * scale;
+        const ry = cy + r.z * scale;
+        const rw = r.w * scale;
+        const rd = r.d * scale;
+
+        ctx.fillStyle = r.type === 'parking' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(14, 165, 233, 0.14)';
+        ctx.fillRect(rx, ry, rw, rd);
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(rx, ry, rw, rd);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.name.toUpperCase(), rx + rw / 2, ry + rd / 2 - 6);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.fillText(`${r.w.toFixed(1)}' × ${r.d.toFixed(1)}'`, rx + rw / 2, ry + rd / 2 + 10);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillText(r.vastu, rx + rw / 2, ry + rd / 2 + 25);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    function renderPresentationSheet() {
+      const cvs = document.getElementById('presentation-canvas');
+      if (!cvs || !renderer || !scene || !camera) return;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      const prevMode = state.viewMode;
+      const prevYaw = camState.orbitYaw;
+      const prevPitch = camState.orbitPitch;
+
+      // Top Half: Front Elevation Snapshot
+      state.viewMode = 'elevation';
+      applyModeVisibility();
+      camState.orbitYaw = 0.25;
+      camState.orbitPitch = 1.28;
+      camera.position.x = camState.orbitTarget.x + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.sin(camState.orbitYaw);
+      camera.position.y = camState.orbitTarget.y + camState.orbitDist * Math.cos(camState.orbitPitch);
+      camera.position.z = camState.orbitTarget.z + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.cos(camState.orbitYaw);
+      camera.lookAt(camState.orbitTarget);
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 20, 20, 860, 480);
+
+      // Bottom Half: Isometric Cutaway Plan Snapshot
+      state.viewMode = 'cutaway';
+      applyModeVisibility();
+      camState.orbitYaw = 0.65;
+      camState.orbitPitch = 0.78;
+      camera.position.x = camState.orbitTarget.x + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.sin(camState.orbitYaw);
+      camera.position.y = camState.orbitTarget.y + camState.orbitDist * Math.cos(camState.orbitPitch);
+      camera.position.z = camState.orbitTarget.z + camState.orbitDist * Math.sin(camState.orbitPitch) * Math.cos(camState.orbitYaw);
+      camera.lookAt(camState.orbitTarget);
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 20, 520, 860, 480);
+
+      // Footer Branding Strip
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(20, 1005, 860, 40);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.fillText(`VASTUCRAFT AI STUDIO  |  ${state.width}' × ${state.length}' ${state.facing.toUpperCase()} FACING  |  ${state.bhk} BHK (${state.floors} FLOOR)`, 38, 1030);
+
+      state.viewMode = prevMode;
+      camState.orbitYaw = prevYaw;
+      camState.orbitPitch = prevPitch;
+      applyModeVisibility();
+    }
+
+    function downloadPresentationSheet() {
+      renderPresentationSheet();
+      const cvs = document.getElementById('presentation-canvas');
+      const link = document.createElement('a');
+      link.download = `VastuCraft_Presentation_Sheet_${state.width}x${state.length}.png`;
+      link.href = cvs.toDataURL('image/png');
+      link.click();
+      showToast('Architect Presentation Sheet Downloaded!');
+    }
+
+    function exportCurrentRenderPNG() {
+      if (state.viewMode === 'airender' && state.lastAIRenderUrl) {
+        downloadAIPhotoRender();
+        return;
+      }
+      if (state.viewMode === '2d') {
+        const link = document.createElement('a');
+        link.download = `VastuCraft_Blueprint_${state.width}x${state.length}.png`;
+        link.href = document.getElementById('blueprint-canvas').toDataURL('image/png');
+        link.click();
+        showToast('2D Blueprint PNG Saved!');
+        return;
+      }
+      if (renderer) {
+        renderer.render(scene, camera);
+        const link = document.createElement('a');
+        link.download = `VastuCraft_3DRender_${state.width}x${state.length}.png`;
+        link.href = renderer.domElement.toDataURL('image/png');
+        link.click();
+        showToast('3D Render Snapshot Saved!');
+      }
+    }
+
+    function downloadCAD_DXF() {
+      const plan = state.floorPlans[state.activeFloorIdx] || state.floorPlans[0];
+      if (!plan) return;
+      let dxf = '0\nSECTION\n2\nENTITIES\n';
+      plan.rooms.forEach(r => {
+        const pts = [
+          [r.x, r.z], [r.x + r.w, r.z],
+          [r.x + r.w, r.z + r.d], [r.x, r.z + r.d], [r.x, r.z]
+        ];
+        for (let i = 0; i < 4; i++) {
+          dxf += `0\nLINE\n8\nWALLS\n10\n${pts[i][0].toFixed(2)}\n20\n${pts[i][1].toFixed(2)}\n11\n${pts[i + 1][0].toFixed(2)}\n21\n${pts[i + 1][1].toFixed(2)}\n`;
+        }
+        dxf += `0\nTEXT\n8\nLABELS\n10\n${(r.x + r.w / 2).toFixed(2)}\n20\n${(r.z + r.d / 2).toFixed(2)}\n40\n1.0\n1\n${r.name}\n`;
+      });
+      dxf += '0\nENDSEC\n0\nEOF\n';
+
+      const blob = new Blob([dxf], { type: 'application/dxf' });
+      const link = document.createElement('a');
+      link.download = `VastuCraft_CAD_${plan.label.replace(/\s+/g, '_')}_${state.width}x${state.length}.dxf`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      showToast(`AutoCAD .DXF (${plan.label}) Downloaded!`);
+    }
+
+    function describeHexColor(hex) {
+      const map = {
+        '#f5f0e6': 'warm ivory cream',
+        '#e2d6c3': 'sandstone beige',
+        '#f97316': 'vibrant terracotta orange',
+        '#cbd5e1': 'cool architectural silver-grey',
+        '#475569': 'modern charcoal slate',
+        '#9a4e28': 'exposed terracotta red-brown',
+        '#c2591b': 'burnt clay rust',
+        '#57534e': 'natural ash grey stone',
+        '#7c2d12': 'deep mahogany brick',
+        '#f5efe6': 'warm alabaster white',
+        '#fde047': 'soft sunlit pastel yellow',
+        '#bae6fd': 'airy sky blue',
+        '#d1fae5': 'calm mint sage green',
+        '#dcdad5': 'polished pearl white marble',
+        '#b07d4f': 'warm golden teakwood',
+        '#d6c7b2': 'natural travertine limestone',
+        '#94a3b8': 'plush dove grey',
+        '#c26d2d': 'rich cognac tan leather',
+        '#1d4ed8': 'royal sapphire blue',
+        '#047857': 'deep emerald velvet',
+        '#e2d9c8': 'luxury champagne linen',
+        '#0d9488': 'serene teal',
+        '#7c3aed': 'royal plum violet',
+        '#be123c': 'crimson rose',
+        '#7e9a76': 'modern olive sage green',
+        '#b45309': 'warm walnut wood',
+        '#0284c7': 'glossy ocean blue',
+        '#f8fafc': 'pure satin white',
+        '#1d63b8': 'metallic cobalt blue',
+        '#dc2626': 'metallic crimson red',
+        '#1e293b': 'obsidian metallic black'
+      };
+      return map[hex?.toLowerCase()] || `custom tone (${hex})`;
+    }
+
+    function updateAISpecSummary() {
+      const el = document.getElementById('ai-spec-summary');
+      if (!el) return;
+      const floorText = state.floors === 1 ? 'Ground Floor' : state.floors === 2 ? 'G+1 (2 Floors)' : 'G+2 (3 Floors)';
+      const elevText = state.elevationStyle === 'indian_modern' ? 'Brick & Fins' : state.elevationStyle === 'kerala_slope' ? 'Sloped Tile' : 'Glass Villa';
+      const moodText = state.lightingMood === 'day' ? 'Sunlit' : state.lightingMood === 'sunset' ? 'Golden Hour' : 'Night';
+      el.textContent = `${state.width}'×${state.length}' ${state.facing} Facing • ${floorText} • ${state.bhk} BHK • ${elevText} • ${moodText}`;
+    }
+
+    const AI_WALK_ORDER = ['elevation', 'cutaway', 'living', 'bedroom', 'kitchen'];
+    const AI_WALK_LABELS = {
+      elevation: 'Front Exterior Elevation',
+      cutaway: '3D Cutaway Floor Plan',
+      living: 'Living & Dining Hall',
+      bedroom: 'Master Bedroom',
+      kitchen: 'Modular Kitchen'
+    };
+
+    function selectAIPreset(preset, autoRender = false) {
+      state.aiPreset = preset;
+      document.querySelectorAll('.ai-preset-btn').forEach(btn => {
+        btn.className = btn.dataset.aipreset === preset
+          ? 'ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-600 text-white shadow transition flex items-center gap-1.5'
+          : 'ai-preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 border border-slate-700 text-slate-300 hover:border-amber-500 transition flex items-center gap-1.5';
+      });
+      const badge = document.getElementById('ai-walk-room-badge');
+      if (badge) badge.textContent = AI_WALK_LABELS[preset] || 'Front Exterior';
+      const qColor = document.getElementById('ai-quick-color');
+      if (qColor) {
+        const key = preset === 'elevation' ? 'extWall' : preset === 'living' ? 'sofa' : preset === 'bedroom' ? 'bed' : preset === 'kitchen' ? 'kitchen' : 'intWall';
+        qColor.value = state.colors[key];
+      }
+      updateAISpecSummary();
+      if (autoRender) generateAIPhotoRender();
+    }
+
+    function stepAIWalkRoom(dir) {
+      const idx = AI_WALK_ORDER.indexOf(state.aiPreset);
+      const next = AI_WALK_ORDER[(idx + dir + AI_WALK_ORDER.length) % AI_WALK_ORDER.length];
+      selectAIPreset(next, true);
+    }
+
+    function openAIPhotoQuickBar() {
+      const overlay = document.getElementById('ai-walk-overlay');
+      if (overlay) overlay.classList.remove('hidden');
+      showToast('Use Next/Prev Room to walk through rendered photos or pick a color!');
+    }
+
+    function applyQuickColorFromAIPhoto(hex) {
+      const p = state.aiPreset;
+      if (p === 'elevation') updateCustomColor('extWall', hex, 'lbl-ext-wall');
+      else if (p === 'living') updateCustomColor('sofa', hex, 'lbl-sofa');
+      else if (p === 'bedroom') updateCustomColor('bed', hex, 'lbl-bed');
+      else if (p === 'kitchen') updateCustomColor('kitchen', hex, 'lbl-kitchen');
+      else updateCustomColor('intWall', hex, 'lbl-int-wall');
+      generateAIPhotoRender();
+    }
+
+    function triggerAIPhotoRender() {
+      if (state.viewMode !== 'airender') switchView('airender');
+      generateAIPhotoRender();
+    }
+
+    function buildArchitecturalPrompt() {
+      const floorDesc = state.floors === 1 ? 'single-story Ground Floor' : state.floors === 2 ? 'two-story G+1' : 'three-story G+2';
+      const elevDesc = state.elevationStyle === 'indian_modern'
+        ? 'contemporary Indian residential elevation with vertical architectural parapet fins, exposed brick cladding pillar accents, glass balcony railings, and cantilevered porch slab'
+        : state.elevationStyle === 'kerala_slope'
+        ? 'traditional South Indian Kerala style elevation with sloped terracotta clay-tiled roof, wooden pillars, and veranda sit-out'
+        : 'ultra-luxury minimalist modern villa elevation with projected geometric white box frames, warm recessed cove LED strips, and floor-to-ceiling tinted glass windows';
+      const timeDesc = state.lightingMood === 'day'
+        ? 'bright natural Indian morning sunlight, crisp blue sky with soft clouds, realistic sun shadows'
+        : state.lightingMood === 'sunset'
+        ? 'dramatic golden hour sunset sky, warm orange sunlight grazing the facade, glowing warm interior lights'
+        : 'twilight evening architectural photography, deep indigo sky, glowing warm golden facade LED strips, lit interior chandeliers, and driveway bollard lights';
+
+      const extPaint = describeHexColor(state.colors.extWall);
+      const brickCol = describeHexColor(state.colors.brickColor);
+      const intPaint = describeHexColor(state.colors.intWall);
+      const floorMat = `${state.colors.floorType === 'wood' ? 'polished teak hardwood plank' : 'glossy vitrified Italian marble tile'} flooring in ${describeHexColor(state.colors.floor)}`;
+      const sofaCol = describeHexColor(state.colors.sofa);
+      const bedCol = describeHexColor(state.colors.bed);
+      const kitCol = describeHexColor(state.colors.kitchen);
+      const carCol = describeHexColor(state.colors.car);
+
+      if (state.aiPreset === 'elevation') {
+        return `Photorealistic V-Ray and Corona 8K architectural exterior photograph of an Indian ${floorDesc} ${state.bhk} BHK independent house built on a ${state.width} by ${state.length} feet ${state.facing}-facing plot. Architecture features ${elevDesc}. Exterior stucco walls painted in ${extPaint}, textured exposed brick cladding and parapet accents in ${brickCol}, granite front entrance steps, landscaped tropical flower planter boxes, compound wall with modern sliding gate, and ${state.hasParking ? `a covered car parking porch with a glossy ${carCol} sedan parked on interlocking stone pavers` : 'a landscaped front courtyard'}. Captured with a 24mm tilt-shift architectural DSLR lens during ${timeDesc}, ultra-detailed textures, global illumination, realistic foliage and reflections, no text or watermarks.`;
+      }
+      if (state.aiPreset === 'cutaway') {
+        return `Photorealistic top-down 3D architectural cutaway floor plan render (dollhouse view with roof removed) of an Indian ${state.width} by ${state.length} feet ${state.bhk} BHK ${state.facing}-facing Vastu house, V-Ray 8K architectural visualization style. Clearly visible furnished rooms with ${floorMat} and interior walls in ${intPaint}: a spacious Living and Dining room with a plush ${sofaCol} L-shaped sofa, coffee table, and 6-seater teak dining table; a Master Bedroom with king bed and ${bedCol} bedding; a modular Kitchen with ${kitCol} cabinets and black granite countertop; a traditional wooden Pooja room; a modern washroom; and ${state.hasParking ? `an attached front parking porch with a ${carCol} car on paver tiles` : 'a front veranda'}. Surrounded by lush green lawn and corner trees, soft natural daylight shadows, crisp architectural clarity, no text or watermarks.`;
+      }
+      if (state.aiPreset === 'living') {
+        return `Photorealistic V-Ray and Corona 8K interior design photograph of a luxury Indian ${state.bhk} BHK house Living and Dining room (${state.width}x${state.length} ft home). Features ${intPaint} plastered walls with subtle cove ceiling lighting, ${floorMat}, a centerpiece plush ${sofaCol} L-shaped sectional sofa with cushions on a woven rug, a sleek marble coffee table, a 6-seater teakwood dining set in the background, a modern wooden TV wall unit, indoor potted plants, and large glass windows with sheer curtains during ${timeDesc}. Shot on 24mm wide-angle interior photography lens, natural bounce lighting, realistic fabric and wood textures, no text or watermarks.`;
+      }
+      if (state.aiPreset === 'kitchen') {
+        return `Photorealistic V-Ray and Corona 8K interior design photograph of a modern Indian modular kitchen inside a ${state.bhk} BHK home (${state.width}x${state.length} ft plot). Features ${intPaint} walls, ${floorMat}, sleek L-shaped modular kitchen cabinets in ${kitCol} with glossy black granite countertop, built-in hob and chimney hood, stainless steel sink, warm under-cabinet LED strip lighting, and large window during ${timeDesc}. Shot on 24mm wide-angle architectural lens, crisp reflections, realistic materials, no text or watermarks.`;
+      }
+      return `Photorealistic V-Ray and Corona 8K interior design photograph of a serene Indian Master Bedroom inside a ${state.bhk} BHK home. Features ${intPaint} walls, ${floorMat}, a contemporary teakwood king-size bed dressed in luxury ${bedCol} duvet and crisp white pillows, sleek floor-to-ceiling wooden wardrobe, warm bedside pendant lamps, and large window letting in natural light during ${timeDesc}. Shot on 24mm architectural interior DSLR lens, soft global illumination, ultra-realistic fabric and wood grain details, no text or watermarks.`;
+    }
+
+    async function fetchGeminiImageWithRetry(promptText, aspectRatio) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [{ text: promptText }]
+        }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (part && part.inlineData?.data) {
+            return `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+          }
+          throw new Error('Missing image data in response');
+        } catch (err) {
+          if (attempt === delays.length) throw err;
+          await new Promise(res => setTimeout(res, delays[attempt]));
+        }
+      }
+    }
+
+    async function generateAIPhotoRender() {
+      updateAISpecSummary();
+      const emptyEl = document.getElementById('ai-render-empty');
+      const loadEl = document.getElementById('ai-render-loading');
+      const imgEl = document.getElementById('ai-render-image');
+      const dlBtn = document.getElementById('btn-download-ai-photo');
+      const genBtn = document.getElementById('btn-generate-ai-photo');
+      const walkBar = document.getElementById('ai-walk-overlay');
+
+      emptyEl.classList.add('hidden');
+      imgEl.classList.add('hidden');
+      if (walkBar) walkBar.classList.add('hidden');
+      loadEl.classList.remove('hidden');
+      loadEl.classList.add('flex');
+      genBtn.disabled = true;
+      genBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
+      const promptText = buildArchitecturalPrompt();
+      const aspectRatio = state.aiPreset === 'cutaway' ? '3:4' : '16:9';
+
+      try {
+        const dataUrl = await fetchGeminiImageWithRetry(promptText, aspectRatio);
+        state.lastAIRenderUrl = dataUrl;
+        imgEl.src = dataUrl;
+        loadEl.classList.add('hidden');
+        loadEl.classList.remove('flex');
+        imgEl.classList.remove('hidden');
+        dlBtn.classList.remove('hidden');
+        if (walkBar) walkBar.classList.remove('hidden');
+        showToast('Photorealistic V-Ray AI Render Ready!');
+      } catch (err) {
+        loadEl.classList.add('hidden');
+        loadEl.classList.remove('flex');
+        emptyEl.classList.remove('hidden');
+        showToast('Render failed — please click Generate Real Photo Render again.');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+
+    function downloadAIPhotoRender() {
+      if (!state.lastAIRenderUrl) return;
+      const link = document.createElement('a');
+      link.download = `VastuCraft_VRay_${state.aiPreset}_${state.width}x${state.length}.png`;
+      link.href = state.lastAIRenderUrl;
+      link.click();
+      showToast('High-Res V-Ray Render PNG Downloaded!');
+    }
+
+    // ==========================================
+    // 7. BILL OF QUANTITIES (BOQ) & MATERIAL ESTIMATOR
+    // ==========================================
+    function getBOQItems() {
+      const area = getBuiltUpAreaSqFt();
+      const mult = state.finishTier === 'basic' ? 0.88 : state.finishTier === 'luxury' ? 1.24 : 1.0;
+
+      const items = [
+        { key: 'cement', name: 'OPC / PPC 53-Grade Cement', spec: 'Bags (50 kg)', qty: Math.round(area * 0.42 * mult), unit: 'Bags' },
+        { key: 'steel', name: 'Fe-550D TMT Steel Bars', spec: 'Foundation, Columns & Slab', qty: Math.round(area * 3.8 * mult), unit: 'kg' },
+        { key: 'bricks', name: 'Red Chamber Bricks / AAC Blocks', spec: '9" Outer & 4.5" Partition', qty: Math.round(area * 19), unit: 'Nos' },
+        { key: 'sand', name: 'M-Sand & River Plaster Sand', spec: 'Concreting & Wall Plaster', qty: +(area * 0.018).toFixed(1), unit: 'Units (100 cft)' },
+        { key: 'jelly', name: '20mm & 40mm Blue Metal Jelly', spec: 'PCC & RCC Aggregate', qty: +(area * 0.0135).toFixed(1), unit: 'Units (100 cft)' },
+        { key: 'tiles', name: 'Vitrified Floor & Bathroom Tiles', spec: 'Living, Rooms & Dado', qty: Math.round(area * 1.15), unit: 'sq.ft' },
+        { key: 'paint', name: 'Interior Emulsion & Exterior Paint', spec: '2 Coats Putty + Primer + Paint', qty: Math.round(area * 0.16), unit: 'Liters' },
+        { key: 'woodwork', name: 'Teak Main Door & UPVC Windows', spec: 'Frames, Shutters & Hardware', qty: area, unit: 'sq.ft' },
+        { key: 'elecPlumb', name: 'Concealed Electrical & CPVC Plumbing', spec: 'FRLS Wires, Switches & Pipes', qty: area, unit: 'sq.ft' },
+        { key: 'labour', name: 'Complete Mason & Civil Labour', spec: 'Earthwork to Finishing', qty: area, unit: 'sq.ft' }
+      ];
+
+      return items.map(it => {
+        const rate = customBOQRates[it.key];
+        const total = Math.round(it.qty * rate);
+        return { ...it, rate, total };
+      });
+    }
+
+    function updateBOQRate(key, val) {
+      const parsed = parseFloat(val);
+      if (!isNaN(parsed) && parsed >= 0) {
+        customBOQRates[key] = parsed;
+        renderBOQTable();
+      }
+    }
+
+    function resetBOQRates() {
+      customBOQRates = { ...DEFAULT_BOQ_RATES };
+      renderBOQTable();
+      showToast('Market Unit Rates Reset to Default');
+    }
+
+    function renderBOQTable() {
+      const area = getBuiltUpAreaSqFt();
+      const items = getBOQItems();
+      const grandTotal = items.reduce((acc, i) => acc + i.total, 0);
+      const labourCost = items.find(i => i.key === 'labour')?.total || 0;
+      const matCost = grandTotal - labourCost;
+
+      const metaEl = document.getElementById('boq-project-meta');
+      if (metaEl) metaEl.textContent = `Plot: ${state.width}' × ${state.length}' | Built-up Area: ${area.toLocaleString('en-IN')} sq.ft | ${state.floors} Floor(s) | ${state.finishTier.toUpperCase()} Quality`;
+
+      document.getElementById('boq-card-area').textContent = `${area.toLocaleString('en-IN')} sq.ft`;
+      document.getElementById('boq-card-floors').textContent = `${state.floors === 1 ? 'Ground Floor' : state.floors + ' Floors'} (${state.bhk} BHK)`;
+      document.getElementById('boq-card-total').textContent = `₹${(grandTotal / 100000).toFixed(2)} Lakhs`;
+      document.getElementById('boq-card-persqft').textContent = `~ ₹${Math.round(grandTotal / area).toLocaleString('en-IN')} / sq.ft`;
+      document.getElementById('boq-card-mat').textContent = `₹${(matCost / 100000).toFixed(2)} Lakhs`;
+      document.getElementById('boq-card-labour').textContent = `₹${(labourCost / 100000).toFixed(2)} Lakhs`;
+
+      const tbody = document.getElementById('boq-table-body');
+      if (tbody) {
+        tbody.innerHTML = items.map(it => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-4 font-semibold text-white">${it.name}</td>
+            <td class="py-2.5 px-3 text-slate-400">${it.spec}</td>
+            <td class="py-2.5 px-3 text-right font-mono-code text-sky-300">${it.qty.toLocaleString('en-IN')} ${it.unit}</td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="any" value="${it.rate}" onchange="updateBOQRate('${it.key}', this.value)" class="w-20 text-right bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 font-mono-code text-amber-300 focus:outline-none focus:border-amber-500" />
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono-code font-bold text-emerald-400">₹${it.total.toLocaleString('en-IN')}</td>
+          </tr>
+        `).join('');
+      }
+
+      const stages = [
+        { name: '1. Foundation & Plinth', pct: 20 },
+        { name: '2. Superstructure & Roof', pct: 28 },
+        { name: '3. Brickwork & Plaster', pct: 17 },
+        { name: '4. Flooring, Doors & MEP', pct: 22 },
+        { name: '5. Painting & Handover', pct: 13 }
+      ];
+      const stagesGrid = document.getElementById('boq-stages-grid');
+      if (stagesGrid) {
+        stagesGrid.innerHTML = stages.map(st => {
+          const amt = ((grandTotal * (st.pct / 100)) / 100000).toFixed(2);
+          return `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] font-semibold text-slate-300">${st.name}</div>
+              <div class="text-sm font-extrabold font-mono-code text-amber-400 mt-1">₹${amt} L</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${st.pct}% of Total Budget</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function downloadBOQCSV() {
+      const items = getBOQItems();
+      let csv = 'Material / Work Item,Specification,Quantity,Unit,Unit Rate (INR),Total Cost (INR)\n';
+      items.forEach(i => {
+        csv += `"${i.name}","${i.spec}",${i.qty},"${i.unit}",${i.rate},${i.total}\n`;
+      });
+      const grandTotal = items.reduce((a, b) => a + b.total, 0);
+      csv += `"GRAND TOTAL","","","", "",${grandTotal}\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.download = `VastuCraft_BOQ_Estimate_${state.width}x${state.length}.csv`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      showToast('Material BOQ Excel/CSV Downloaded!');
+    }
+
+    // ==========================================
+    // 12. VIEW SWITCHING & STARTUP
+    // ==========================================
+    function switchView(mode) {
+      state.viewMode = mode;
+
+      document.querySelectorAll('.view-tab').forEach(t => {
+        t.className = 'view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white whitespace-nowrap';
+      });
+      const tabEl = document.getElementById(`tab-${mode}`);
+      if (tabEl) {
+        tabEl.className = mode === 'airender'
+          ? 'view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-amber-600 to-rose-600 text-white shadow whitespace-nowrap'
+          : 'view-tab flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-amber-600 text-white shadow whitespace-nowrap';
+      }
+
+      const view3D = document.getElementById('view-3d-container');
+      const viewSheet = document.getElementById('view-sheet-container');
+      const view2D = document.getElementById('view-2d-container');
+      const viewAI = document.getElementById('view-airender-container');
+      const viewBOQ = document.getElementById('view-boq-container');
+      const walkHud = document.getElementById('walk-controls-hud');
+      const orbitHud = document.getElementById('orbit-controls-hud');
+      const minimap = document.getElementById('live-minimap-box');
+
+      view3D.classList.add('hidden');
+      viewSheet.classList.add('hidden');
+      view2D.classList.add('hidden');
+      viewAI.classList.add('hidden');
+      if (viewBOQ) viewBOQ.classList.add('hidden');
+
+      if (mode === 'boq') {
+        if (viewBOQ) viewBOQ.classList.remove('hidden');
+        renderBOQTable();
+      } else if (mode === 'airender') {
+        viewAI.classList.remove('hidden');
+        updateAISpecSummary();
+      } else if (mode === '2d') {
+        view2D.classList.remove('hidden');
+        draw2DBlueprint();
+      } else if (mode === 'sheet') {
+        viewSheet.classList.remove('hidden');
+        renderPresentationSheet();
+      } else {
+        view3D.classList.remove('hidden');
+        if (!renderer) initThreeJS();
+        handleResize();
+        applyModeVisibility();
+
+        if (mode === 'walk') {
+          walkHud.classList.remove('hidden');
+          minimap.classList.remove('hidden');
+          orbitHud.classList.add('hidden');
+          const plan = state.floorPlans[state.activeFloorIdx];
+          const firstRoom = plan.rooms.find(r => r.type === 'living') || plan.rooms[0];
+          if (firstRoom && camState.walkPos.y < 1) teleportToRoom(firstRoom.id);
+        } else {
+          walkHud.classList.add('hidden');
+          minimap.classList.add('hidden');
+          orbitHud.classList.remove('hidden');
+          document.getElementById('orbit-hint-text').innerHTML = mode === 'cutaway'
+            ? '<span class="text-amber-400 font-semibold">Click Any Wall, Sofa, Floor or Car</span> to paint live • Drag to Orbit • Scroll to Zoom!'
+            : '<span class="text-purple-400 font-semibold">Click Exterior Wall, Brick Pillars or Car</span> to customize paint live • Drag to Rotate 360°!';
+        }
+      }
+    }
+
+    function handleResize() {
+      if (state.viewMode === '2d') {
+        draw2DBlueprint();
+      } else if (renderer && camera) {
+        const mount = document.getElementById('threejs-mount');
+        if (mount.clientWidth > 0 && mount.clientHeight > 0) {
+          camera.aspect = mount.clientWidth / mount.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(mount.clientWidth, mount.clientHeight);
+        }
+      }
+    }
+
+    function generateAll() {
+      computeMultiFloorPlans();
+      updateAISpecSummary();
+      if (state.viewMode === '2d') draw2DBlueprint();
+      if (renderer) {
+        build3DHouse();
+        if (state.viewMode === 'sheet') renderPresentationSheet();
+      }
+      showToast(`Rendered Photoreal ${state.width}'×${state.length}' ${state.bhk} BHK Plan!`);
+    }
+
+    window.addEventListener('resize', handleResize);
+    window.onload = function () {
+      computeMultiFloorPlans();
+      updateAISpecSummary();
+      initThreeJS();
+      switchView('cutaway');
+    };
+  </script>
+</body>
+</html>
